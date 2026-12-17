@@ -16,8 +16,9 @@
 
 <div class="box">
 <span class="mini">The main finding</span>
-<p><b>The Verilog matched the software on all 2,036,631 reports.</b> When we added the same 60-count spikes to different backgrounds, the detector found almost all of them on the built-in emulator and roughly one in four on recordings without a pickup flag. The background matters even when the code is correct.</p>
+<p><b>The Verilog matched the software on all 2,036,631 reports in the SpikeInterface test.</b> When we added the same 60-count spikes to different backgrounds, the detector found almost all of them on the built-in emulator and roughly one in four on recordings without a pickup flag. The background matters even when the code is correct.</p>
 </div>
+<p><a href="#realism">Why the background matters</a> · <a href="#mearec">Results on the public MEArec recording</a> · <a href="#decision">What would be good enough?</a></p>
 <h2 id="comparison">Same spikes, different backgrounds</h2>
 <p>We used SpikeInterface to make a new set of pulses that spread across nearby channels. We added them at known times, then checked for a new report on the center channel. A count is one step of the input digitizer. Larger pulses are easier to see.</p>
 <figure class="comparison">
@@ -58,6 +59,34 @@
 <li>Earlier pulses can change the detector’s internal state. Coincidences and unlabeled natural activity can still affect the scores. These data cannot tell us what fraction of real neuronal spikes we missed.</li>
 </ul></details>
 
+<h2 id="realism">How closely do the simulations match the recordings?</h2>
+<p>The built-in emulator captured more of the way consecutive samples move together than the white-noise control did. Both gave a much quieter input to the detector than these six recordings. We measured the same 0.885-second interval of each background before adding any pulses.</p>
+<div class="table-window" role="region" aria-label="Background comparison" tabindex="0"><table>
+<thead><tr><th>Background</th><th class="n">Filtered spread<br>(counts)</th><th class="n">Typical threshold<br>(counts)</th><th class="n">Correlation of<br>successive samples</th></tr></thead>
+<tbody>
+<tr><td>Built-in emulator</td><td class="n">2.6</td><td class="n">11.5</td><td class="n">0.88</td></tr>
+<tr><td>SpikeInterface white noise</td><td class="n">3.0</td><td class="n">13.5</td><td class="n">0.45</td></tr>
+<tr><td>Recordings without a pickup flag</td><td class="n">31.7</td><td class="n">134.4</td><td class="n">0.98</td></tr>
+<tr><td>Recordings with a pickup flag</td><td class="n">26.7</td><td class="n">98.4</td><td class="n">0.95</td></tr>
+</tbody></table></div>
+<p><b>Why would the detector miss a 60-count spike?</b> On its own, that pulse measured about 45 counts after reference subtraction and filtering. It typically cleared the emulator threshold. It was smaller than the typical threshold on either group of recordings. Each channel adapts separately, so some still detected it.</p>
+<p class="muted">Spread uses the median absolute deviation divided by 0.67449. The threshold is the average trigger magnitude over time per channel. We took medians over 496 channels and then over files. Correlation is measured one sample apart after filtering. Strong shared interference can raise it. These recordings have no independent biological labels and may differ from the final hardware.</p>
+
+<h2 id="mearec">A separate test on MEArec</h2>
+<p>We replayed the <a href="https://spikeinterface.readthedocs.io/en/stable/get_started/quickstart.html">public ten-second MEArec example</a> through the same detector Verilog. It has 32 channels and ten simulated neurons with known firing times. We used its existing spikes and scored one predetermined contact per neuron.</p>
+<div class="box">
+<span class="mini">Recovery depends on the timing requirement</span>
+<p><b>727 of 738 eligible spikes (98.5%)</b> had a report within ±384 µs of the simulated firing time. At ±192 µs, the count fell to <b>549 of 738 (74.4%)</b>. Shifting the labels by 100 ms gave just 10 matches in the wider window.</p>
+<p>These scores measure recovery on one simulation. The detector emitted 3,906 contact reports across the 32 channels. One spike can appear on several contacts. We cannot label every extra report a false alarm.</p>
+</div>
+<p>This example uses a 300–6,000 Hz filter and uncorrelated background noise, with movement and bursting disabled. Its spikes, gain and electrodes differ from the injected-pulse test. A high recovery here can coexist with much lower recovery on a noisy recording.</p>
+<details class="method"><summary>How we adapted the public recording</summary>
+<ul>
+<li>We resampled from 32,000 to 31,250 samples per second and selected each neuron’s most negative contact from its average template before evaluating the detector. The ten contacts were distinct. We compared peak timestamps with the supplied spike times.</li>
+<li>The simulation has no calibrated conversion to our hardware. We set the median robust raw scale to 5.5 counts before rounding. At half and twice that gain the wider window recovered 725 and 726 spikes respectively. All three runs matched the independent digital model.</li>
+<li>To fill one 64-channel reference group while preserving the mean, we duplicated the 32 channels and scored only the first copy. The other groups received zero. We excluded nine of the 747 labels at startup or the recording boundaries. The shifted control wraps at the scoring boundaries.</li>
+</ul></details>
+
 <h2 id="checks">What each test proves</h2>
 <ol class="steps">
 <li><h3>Can the emulator deliver the full stream?</h3>
@@ -81,7 +110,7 @@
 <h2 id="references">Which outside tools can we compare against?</h2>
 <ul class="references">
 <li><a href="https://spikeinterface.readthedocs.io/en/0.105.0/api.html#spikeinterface.generation.generate_templates">SpikeInterface</a> generated the spatial templates and the white-noise control used above. Knowing the template and time lets us count individual misses.</li>
-<li><a href="https://mearec.readthedocs.io/en/latest/generate_recordings.html">MEArec</a> is a useful next simulator for bursts, overlapping spikes, movement and noise shared by nearby contacts. We have not run it here.</li>
+<li><a href="https://mearec.readthedocs.io/en/latest/generate_recordings.html">MEArec</a> can also simulate bursts, drifting units and noise shared by nearby contacts. Our <a href="#mearec">example replay</a> covers just one configuration.</li>
 <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7237210/">SpikeForest</a> describes hybrid tests and paired recordings in which a separate electrode tracks a known neuron. A sorter’s published score uses a different task from this detector’s per-channel recovery.</li>
 </ul>
 <footer><a href="../">Project overview</a> · <a href="../chip-size/">Chip size</a> · <a href="../flow/">Verilog to layout</a></footer>
