@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How do we know the detector works? · NR22 digital chip</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="comparison.js" defer></script>
+</head>
+<body>
+<div class="bar"><a class="brand" href="../">NR22 digital chip</a>
+<nav aria-label="Main"><a href="../">Overview</a><a class="here" aria-current="page" href="./">Verification</a><a href="../chip-size/">Chip size</a><a href="../flow/">Verilog to layout</a></nav></div>
+<main>
+<h1>How do we know the detector works?</h1>
+<p class="subtitle">17 December 2026 · We checked the Verilog against a second implementation and then asked how many known spikes both missed.</p>
+
+<div class="box">
+<span class="mini">The main finding</span>
+<p><b>The Verilog matched the software on all 2,036,631 reports.</b> When we added the same 60-count spikes to different backgrounds, the detector found almost all of them on the built-in emulator and roughly one in four on recordings without a pickup flag. The background matters even when the code is correct.</p>
+</div>
+<h2 id="comparison">Same spikes, different backgrounds</h2>
+<p>We used SpikeInterface to make a new set of pulses that spread across nearby channels. We added them at known times, then checked for a new report on the center channel. A count is one step of the input digitizer. Larger pulses are easier to see.</p>
+<figure class="comparison">
+<div id="options" hidden>
+<fieldset class="strength"><legend>Pulse size in counts</legend>
+<label><input type="radio" name="strength" value="12">12</label>
+<label><input type="radio" name="strength" value="24">24</label>
+<label><input type="radio" name="strength" value="60" checked>60</label>
+</fieldset>
+<label class="common"><input type="checkbox" id="common"> Compare only positions eligible on all eight backgrounds</label>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<h3 id="chart-heading">Recovery of 60-count pulses</h3>
+<div class="result synthetic" data-counts="176,496,94,284,416,496,236,274,494,496,262,263">
+<div class="result-label">Built-in emulator</div><div class="track" aria-hidden="true"><div style="width:99.597%"></div></div>
+<div class="fraction"><b>99.6%</b> <span>494 / 496</span></div></div>
+<div class="result synthetic" data-counts="75,496,37,284,489,496,270,274,496,496,263,263">
+<div class="result-label">SpikeInterface white noise</div><div class="track" aria-hidden="true"><div style="width:100.000%"></div></div>
+<div class="fraction"><b>100.0%</b> <span>496 / 496</span></div></div>
+<div class="result recorded" data-counts="15,1484,6,852,75,1484,34,822,387,1484,224,789">
+<div class="result-label">Recordings without a pickup flag</div><div class="track" aria-hidden="true"><div style="width:26.078%"></div></div>
+<div class="fraction"><b>26.1%</b> <span>387 / 1,484</span></div></div>
+<div class="result recorded" data-counts="61,1210,40,852,113,1196,85,822,204,1184,132,789">
+<div class="result-label">Recordings with a pickup flag</div><div class="track" aria-hidden="true"><div style="width:17.230%"></div></div>
+<div class="fraction"><b>17.2%</b> <span>204 / 1,184</span></div></div>
+</div>
+<figcaption>Each fraction gives hits divided by eligible injections. Each simulated background contributes one run pair. Each recorded group pools three pairs. The pickup flag comes from the recording software. Other differences between files could also affect these results.</figcaption>
+</figure>
+<p><b>How to read this.</b> At 60 counts, the detector missed 2 of 496 eligible spikes on the emulator and 1,097 of 1,484 on recordings without a pickup flag. Even if we keep only the 263 test positions eligible in every file, the recovery rates are 99.6% and 28.4%. The difference persists.</p>
+<p><a href="aggregate.csv" download>Download the aggregate results (CSV)</a> · Includes all three pulse sizes, exclusions and background report rates.</p>
+<details class="method"><summary>How we counted a hit</summary>
+<ul>
+<li>We tested one 1,024-channel tile with 512 active inputs. Its other 512 inputs were zero and used separate reference groups. Each run had 73,728 scans at 31,250 samples per channel per second. We scored scans 45,056 to 72,703 inclusive, about 0.885 seconds.</li>
+<li>We used SpikeInterface 0.105.0 with seed 221217 for 64 templates. We assumed an 8 × 8 grid with 40 µm spacing and one source 10 µm above each center. This geometry is illustrative. Each group received one 125-sample pulse every 144 scans in a shuffled order. The pulse reached 12, 24 or 60 counts at its center before referencing. Each center received each size once.</li>
+<li>We ran the original background first, reset, then replayed it with pulses added. The simulator’s own spikes were off. The white-noise control used a standard deviation of 5.5 counts. We reused six earlier recording excerpts, so this is a comparison on familiar data.</li>
+<li>We excluded the second channel in each group of 32 under the earlier screening rule, flat channels, clipped additions and test windows where the original background already produced a report. A hit required a center-channel peak within 12 samples of the injected trough in either direction (±384 µs). The windows on one channel never overlap.</li>
+<li>With the checkbox selected, a position must survive those exclusions across all eight backgrounds at the chosen strength. Each group of three recordings then has three times as many trials as a single synthetic control.</li>
+<li>Earlier pulses can change the detector’s internal state. Coincidences and unlabeled natural activity can still affect the scores. These data cannot tell us what fraction of real neuronal spikes we missed.</li>
+</ul></details>
+
+<h2 id="checks">What each test proves</h2>
+<ol class="steps">
+<li><h3>Can the emulator deliver the full stream?</h3>
+<p>4,096 channels × 31,250 samples per second gives 128 million samples per second. In three earlier one-second simulations at the assumed 64 MHz clock, all the samples reached the detector in order. The merger was always ready.</p>
+<p class="pass"><b>Still open</b> · Check the physical receiver and real clock timing. Compare the noise spectrum, neighboring channels, clipping and bursts against new recordings.</p></li>
+<li><h3>Does the Verilog implement the algorithm?</h3>
+<p>A separately written C++ model checked the reference subtraction and predicted when each report should appear. Across 16 replays, the Verilog agreed on every valid cycle, channel, peak time and signed amplitude. We deliberately shifted a prediction by one clock and the checker caught it.</p>
+<p class="pass"><b>Scope</b> · This test covers the amplitude detector before packet encoding. The adaptive filter candidate has separate software results.</p></li>
+<li><h3>Does the algorithm find the spikes we care about?</h3>
+<p>Only the added pulses have known times in this experiment. A real spike on a different neuron could also produce a report. Counting every unmatched report in a recording as a false alarm would overstate the error.</p>
+<p class="pass"><b>Next test</b> · Freeze the thresholds, reserve new sessions for testing, and compare detectors at the same false-report rate on known noise. Measure recovery by signal strength, timing error and total radio traffic. Use paired recordings to check spikes from a confirmed neuron.</p></li>
+<li id="buffer"><h3>Can the system deliver the reports?</h3>
+<p>In a separate 4,096-channel simulation with five workloads, a 1 MiB queue survived a 100 ms pause every time. Peak use was 3,400 of 4,096 slots. A 512 KiB queue lost reports in two of five 50 ms tests. In one, the first loss came 34 ms <em>after</em> transmission resumed because new events were still arriving faster than the link could clear them.</p>
+<p class="pass"><b>Assumptions</b> · We assembled the workloads from earlier 512-channel recordings and modeled ideal service at 4,883,000 bytes per second. Repeated pauses, real radio overhead and saturated amplitudes need separate tests. <a href="../chip-size/#estimate">See how memory affects die size.</a></p></li>
+</ol>
+
+<h2 id="decision">When is the detector good enough?</h2>
+<p>Choose a minimum spike strength relative to local noise, the fraction of those spikes we need to recover, and how many extra reports the link can carry. Agree on those targets before looking at the final recordings. For example, even 0.1 false reports per channel per second adds about 410 reports per second across 4,096 channels.</p>
+<p>Keep the detector settings fixed and test new recording sessions, including quiet periods, sudden interference and overlapping spikes. Count misses at the detector and losses after packet delivery separately. Require exact agreement with the reference calculation on each test. A final decision still needs measured accuracy and link performance against the agreed limits.</p>
+
+<h2 id="references">Which outside tools can we compare against?</h2>
+<ul class="references">
+<li><a href="https://spikeinterface.readthedocs.io/en/0.105.0/api.html#spikeinterface.generation.generate_templates">SpikeInterface</a> generated the spatial templates and the white-noise control used above. Knowing the template and time lets us count individual misses.</li>
+<li><a href="https://mearec.readthedocs.io/en/latest/generate_recordings.html">MEArec</a> is a useful next simulator for bursts, overlapping spikes, movement and noise shared by nearby contacts. We have not run it here.</li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7237210/">SpikeForest</a> describes hybrid tests and paired recordings in which a separate electrode tracks a known neuron. A sorter’s published score uses a different task from this detector’s per-channel recovery.</li>
+</ul>
+<footer><a href="../">Project overview</a> · <a href="../chip-size/">Chip size</a> · <a href="../flow/">Verilog to layout</a></footer>
+</main>
+</body>
+</html>

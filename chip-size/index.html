@@ -5,38 +5,60 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How big is the chip? · NR22 digital chip</title>
 <link rel="stylesheet" href="../assets/site.css">
+<script src="estimate.js" defer></script>
 </head>
 <body>
 <div class="bar"><a class="brand" href="../">NR22 digital chip</a>
-<nav><a href="../">Overview</a><a class="here" href="./">Chip size</a><a href="../flow/">Verilog to layout</a></nav></div>
+<nav aria-label="Main"><a href="../">Overview</a><a href="../verification/">Verification</a><a class="here" aria-current="page" href="./">Chip size</a><a href="../flow/">Verilog to layout</a></nav></div>
 <main>
 <h1>How big is the chip?</h1>
-<p class="subtitle">V1 · edited 17 Dec 2026, 09:53 CST · public summary of the size estimate of 16 December 2026 · an estimate, not a finished layout</p>
+<p class="subtitle">V2 · 17 December 2026 · Early estimate for a separate digital chip. The final layout is still open.</p>
 
 <div class="hero">
-<div><div class="big">3.0 × 3.0 mm</div><div class="muted">9.00 mm² · the size to reserve</div></div>
+<div><div class="big">3.0 × 3.0 mm</div><div class="muted">9.00 mm² · planning target</div></div>
 <ul>
-<li>Expected finished size: about <b>2.7 mm</b> per side with 1 MiB of packet memory, about <b>2.3 mm</b> with 512 KiB, both with two rows of pads.</li>
-<li>One simple row of 74 pads needs 2.98 mm by itself, whatever the memory size.</li>
-<li>The lean option is 2.5 × 2.5 mm with 512 KiB and two pad rows.</li>
+<li>The middle estimate is about <b>2.7 mm</b> per side with 1 MiB of packet memory, about <b>2.3 mm</b> with 512 KiB, both with two rows of pads.</li>
+<li>A single row of 74 pads at the assumed spacing sets a 2.98 mm minimum side.</li>
+<li>Confirm memory dimensions, pad placement and block ownership before requesting a slot.</li>
 </ul>
 </div>
 
 <div class="box"><span class="mini">In short</span>
-<p>The chip is a small amount of logic, a lot of memory, and a ring of bond pads. The memory and the pad ring decide the size; the logic is about 2% of it. Each uncertain input was given a low, a middle and a high value, and the size was worked out for every combination that matters.</p></div>
+<p>The chip is a small amount of logic, a lot of memory, and a ring of bond pads. The memory and pad ring account for most of the area. <a href="#estimate">Try changing the memory and logic estimates</a> to see how much each matters.</p></div>
 
 <h2>What is on the chip</h2>
 <ul>
 <li>Inputs from four recording chips of 1,024 channels each.</li>
 <li>Spike detection for every channel, a time stamp, and a sorter that puts the spikes from all four chips in time order.</li>
-<li>A packet builder and a packet queue that holds data while the radio is busy. The queue is the largest memory: 512 KiB rides out a 50 ms radio stall, 1 MiB a 100 ms stall.</li>
+<li>A packet builder and a packet queue that holds data while the radio is busy. In five simulated workloads, 1 MiB handled a 100 ms pause in all five. At 512 KiB, two workloads lost reports after a 50 ms pause. <a href="../verification/#buffer">See the link assumptions.</a></li>
 <li>About 74 bond pads around the edge.</li>
 </ul>
+
+<h2 id="estimate">How can we estimate the size before the design is finished?</h2>
+<p>Start with the number of channels, the memory each channel needs and the longest time the radio can stop. Estimate the memory footprints and allow room for unfinished logic. Then check both the space inside the chip and the space needed around its edge.</p>
+<ol>
+<li><b>Budget the core.</b> For 1 MiB of packet storage, the middle case uses 3.52 mm² for all memory, including clearance, and 0.15 mm² for logic. Adding 25% for wiring and gaps gives about 4.59 mm².</li>
+<li><b>Add the edge.</b> A square core of that area is about 2.14 mm across. Two pad rows and the edge allowance add 0.56 mm across both sides, giving 2.70 mm.</li>
+<li><b>Check pad spacing.</b> Use the larger of the core plus edges and the length needed to fit the pads. The single-row estimate reaches 2.98 mm even with a smaller core.</li>
+</ol>
+<form class="sizing" id="estimate-form" hidden>
+<span class="mini">Try the 1 MiB estimate</span>
+<div class="inputs">
+<label>Packet memory area<select name="packet"><option value="1">Middle estimate</option><option value="1.25">25% larger</option><option value="1.5">50% larger</option></select></label>
+<label>Logic allowance<select name="logic"><option value="1">Middle estimate</option><option value="2">Double</option><option value="3">Triple</option></select></label>
+<label>Pad layout<select name="rows"><option value="2">Two rows</option><option value="1">One row</option></select></label>
+</div>
+<div class="answer" aria-live="polite" aria-atomic="true"><b></b><span></span></div>
+<p class="muted components"></p>
+<p class="muted">Only the footprint changes. The packet capacity stays at 1 MiB. Rounded area estimates cannot check whether each rectangle fits or whether the wires can reach every pin.</p>
+</form>
+<p><b>Why request the memory drawings first?</b> Doubling the logic allowance moves the two-row estimate from 2.70 to 2.75 mm. Increasing packet memory area by 50% takes it to 3.04 mm. The current code accesses one byte at a time. The size estimate assumes a wider memory that can write one byte independently. Confirm that this option exists and check the area and timing of the interface.</p>
+<p><b>Before booking a slot,</b> get the width, height, port behavior and required clearance for all 16 logical 64 KiB packet banks. Check the other memories and pad assignments, then place and route a trial design with the actual libraries. If the logic goes inside another chip, request a core rectangle and connection locations from the integration team.</p>
 
 <h2>Where the area goes</h2>
 <figure><img src="figures/breakdown.svg" alt="Stacked bars of chip area by part for 512 KiB and 1 MiB of packet memory. The pad ring and the packet queue are the two largest parts in both.">
 <figcaption>Middle case, two pad rows. Areas in mm².</figcaption></figure>
-<table>
+<div class="table-window" role="region" aria-label="Data table" tabindex="0"><table>
 <tr><th>Part</th><th class="n">512 KiB</th><th class="n">1 MiB</th></tr>
 <tr><td>Packet queue memory</td><td class="n">1.23</td><td class="n">2.46</td></tr>
 <tr><td>Event sorter memory</td><td class="n">0.86</td><td class="n">0.86</td></tr>
@@ -45,30 +67,30 @@
 <tr><td>Routing space between blocks</td><td class="n">0.61</td><td class="n">0.92</td></tr>
 <tr><td>Pad ring and chip edge</td><td class="n">2.27</td><td class="n">2.71</td></tr>
 <tr><td><b>Whole chip</b></td><td class="n"><b>5.32</b> (2.31 mm side)</td><td class="n"><b>7.31</b> (2.70 mm side)</td></tr>
-</table>
+</table></div>
 <p>The pad ring is the largest single item, a little under 40% of the chip.</p>
 
 <h2>Does it fit?</h2>
 <figure><img src="figures/floorplans.svg" alt="Two trial floorplans drawn to scale: all memory blocks, the logic and 74 pads placed inside a 3.0 mm chip with one pad row, and inside a 2.5 mm chip with two pad rows.">
 <figcaption>Trial floorplans, to scale. Every block was placed by a simple packing program, not by a layout tool.</figcaption></figure>
 
-<h2>How sure is the number</h2>
+<h2>How much could the estimate change?</h2>
 <figure><img src="figures/distribution.svg" alt="Two histograms of chip side length from 20,000 model runs. With 512 KiB, 90% of runs fit in 2.5 mm and all fit in 3.0 mm. With 1 MiB, 98% fit in 3.0 mm.">
-<figcaption>20,000 runs of the size model, each uncertain input drawn between its low and high value. These are model runs, not measurements.</figcaption></figure>
-<table>
+<figcaption>20,000 runs of the size model, each uncertain input drawn between its low and high value. The percentages describe the chosen assumptions. They do not give the probability of a successful layout. The two-row case with every assumption at its high value reaches 3.53 mm for 1 MiB.</figcaption></figure>
+<div class="table-window" role="region" aria-label="Data table" tabindex="0"><table>
 <tr><th>Packet memory</th><th class="n">1 in 10 smaller than</th><th class="n">Middle</th><th class="n">9 in 10 smaller than</th><th class="n">Fits in 3.0 mm</th></tr>
 <tr><td>512 KiB</td><td class="n">2.25 mm</td><td class="n">2.37 mm</td><td class="n">2.50 mm</td><td class="n">100%</td></tr>
 <tr><td>1 MiB</td><td class="n">2.64 mm</td><td class="n">2.77 mm</td><td class="n">2.91 mm</td><td class="n">98%</td></tr>
-</table>
+</table></div>
 <figure><img src="figures/sensitivity.svg" alt="Bars showing how far the chip side moves when each uncertain input goes from its low to its high value. The height of the memory edge circuits, the pad ring depth and the routing space move it most.">
 <figcaption>Which unknowns move the answer most (1 MiB, two pad rows; middle case 2.70 mm).</figcaption></figure>
 
 <h2>How it was estimated</h2>
 <ol>
 <li><b>Memory.</b> Each memory block is the grid of storage cells plus a strip of circuits along two edges. The cell size is known; the strips were given a low, middle and high value.</li>
-<li><b>Logic.</b> The design was turned into gates once in a trial run, then spread out to a normal placement density.</li>
+<li><b>Logic.</b> A trial synthesis used a substitute cell library. The estimate allows for unbuilt functions, physical growth and room between gates.</li>
 <li><b>Pads and edge.</b> The number of pads and their spacing set a minimum side length, and the ring takes a fixed depth on all four sides.</li>
-<li><b>Check against published chips.</b> The model's memory density sits inside the range reported for three published chips in the same process: about 0.18 to 0.26 µm² per bit including edge circuits (<a href="https://arxiv.org/pdf/2006.14256">Arnold</a>, <a href="https://arxiv.org/pdf/2007.08952">Quentin</a>, <a href="https://arxiv.org/pdf/2310.09094">a third microcontroller</a>). The middle case of the model is 0.21.</li>
+<li><b>Check against published chips.</b> For a single-port memory, the model gives a density within the range reported for three chips in this process, about 0.18 to 0.26 µm² per bit including edge circuits (<a href="https://arxiv.org/pdf/2006.14256">Arnold</a>, <a href="https://arxiv.org/pdf/2007.08952">Quentin</a>, <a href="https://arxiv.org/pdf/2310.09094">a third microcontroller</a>). The single-port estimate is 0.21. The packet queue needs concurrent reads and writes, so this comparison cannot establish its footprint.</li>
 </ol>
 
 <h2>What is not done</h2>

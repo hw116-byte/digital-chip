@@ -1,0 +1,13 @@
+background,n_backgrounds,peak_adc_counts,scheduled,quality_excluded,clip_excluded,baseline_coincidences_excluded,hits,eligible,common_hits,common_eligible,baseline_reports_per_channel_s
+Built-in emulator,1,12,512,16,0,0,176,496,94,284,0.0861
+Built-in emulator,1,24,512,16,0,0,416,496,236,274,0.0861
+Built-in emulator,1,60,512,16,0,0,494,496,262,263,0.0861
+SpikeInterface white noise,1,12,512,16,0,0,75,496,37,284,0.2759
+SpikeInterface white noise,1,24,512,16,0,0,489,496,270,274,0.2759
+SpikeInterface white noise,1,60,512,16,0,0,496,496,263,263,0.2759
+Recordings without a pickup flag,3,12,1536,50,0,2,15,1484,6,852,2.3415
+Recordings without a pickup flag,3,24,1536,50,0,2,75,1484,34,822,2.3415
+Recordings without a pickup flag,3,60,1536,50,0,2,387,1484,224,789,2.3415
+Recordings with a pickup flag,3,12,1536,48,0,278,61,1210,40,852,248.4631
+Recordings with a pickup flag,3,24,1536,48,0,292,113,1196,85,822,248.4631
+Recordings with a pickup flag,3,60,1536,48,0,304,204,1184,132,789,248.4631

@@ -5,7 +5,8 @@ Working notes on a digital chip that finds spikes in the data of four neural rec
 Site: https://hw116-byte.github.io/digital-chip/
 
 - `index.html` overview of the work so far
-- `chip-size/` public summary of the chip size estimate
+- `verification/` interactive SpikeInterface replay comparison, benchmark methods and aggregate counts
+- `chip-size/` early die-size estimate with an interactive memory, logic and pad comparison
 - `flow/` plain walkthrough of the Verilog-to-layout flow
 
 Lab-internal files, recording names and the factory's design kit are not in this repository.

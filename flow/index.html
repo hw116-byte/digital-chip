@@ -8,7 +8,7 @@
 </head>
 <body>
 <div class="bar"><a class="brand" href="../">NR22 digital chip</a>
-<nav><a href="../">Overview</a><a href="../chip-size/">Chip size</a><a class="here" href="./">Verilog to layout</a></nav></div>
+<nav aria-label="Main"><a href="../">Overview</a><a href="../verification/">Verification</a><a href="../chip-size/">Chip size</a><a class="here" aria-current="page" href="./">Verilog to layout</a></nav></div>
 <main>
 <h1>From Verilog to layout, step by step</h1>
 <p class="subtitle">V1 · edited 17 Dec 2026, 09:53 CST · a plain walkthrough of the lab's digital flow for the 22 nm process: what each stage does, what you type, and how you know it worked.</p>
@@ -62,14 +62,14 @@
 
 <h2>The settings file</h2>
 <p>One text file of <code>NAME=value</code> lines. For a new design you fill in six things and leave the rest alone:</p>
-<table>
+<div class="table-window" role="region" aria-label="Data table" tabindex="0"><table>
 <tr><th>Setting</th><th>What it is</th></tr>
 <tr><td>Top module</td><td>The name of the outermost block in your Verilog.</td></tr>
 <tr><td>Design files</td><td>Your Verilog files.</td></tr>
 <tr><td>Test files and test top</td><td>The Verilog that drives the design and checks its answers.</td></tr>
 <tr><td>Clock period</td><td>How long one clock tick is. For a 64 MHz clock, 15.625 ns.</td></tr>
 <tr><td>Clock pin, reset pin</td><td>Their names in your Verilog.</td></tr>
-</table>
+</table></div>
 <p>The clock target lives in this one place. Change it, run the gate stage again, and place and route picks it up.</p>
 
 <h2>Starting your own design</h2>
@@ -90,13 +90,13 @@
 </ul>
 
 <h2>What this flow does not do for NR22</h2>
-<table>
+<div class="table-window" role="region" aria-label="Data table" tabindex="0"><table>
 <tr><th style="width:26%">Missing</th><th>Why it matters</th></tr>
 <tr><td><b>Memories</b></td><td>The flow builds logic out of gates only. NR22 needs about 0.5 to 1 megabyte of memory, about half of its area.</td></tr>
 <tr><td><b>Pads</b></td><td>No bond pads or the protection around them. NR22 needs about 74.</td></tr>
 <tr><td><b>The whole chip</b></td><td>Putting block, memories and pads together, the chip edge, and metal fill.</td></tr>
 <tr><td><b>The chip size</b></td><td>The flow never produces one. You type the block's outline in. The size estimate is a <a href="../chip-size/">separate piece of work</a>.</td></tr>
-</table>
+</table></div>
 
 <h2>Words</h2>
 <dl class="words">
