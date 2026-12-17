@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Verilog to layout, step by step · NR22 digital chip</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="bar"><a class="brand" href="../">NR22 digital chip</a>
+<nav><a href="../">Overview</a><a href="../chip-size/">Chip size</a><a class="here" href="./">Verilog to layout</a></nav></div>
+<main>
+<h1>From Verilog to layout, step by step</h1>
+<p class="subtitle">V1 · edited 17 Dec 2026, 09:53 CST · a plain walkthrough of the lab's digital flow for the 22 nm process: what each stage does, what you type, and how you know it worked.</p>
+
+<div class="box"><span class="mini">In short</span>
+<ul>
+<li>Three programs turn a logic design into a chip layout: one picks the gates, one places and wires them, one checks the result. A simulator tests the design after each change.</li>
+<li>In the lab's flow each stage is one <code>make</code> command and all choices sit in one settings file.</li>
+<li>Every stage has a clear pass sign. Do not move on until you have seen it.</li>
+</ul></div>
+
+<div class="chain" role="img" aria-label="Verilog becomes a gate list with Genus, the gate list becomes a layout with Innovus, the layout is checked with Calibre and then handed to the analog side.">
+<div class="io"><b>Verilog</b>what the logic does</div><span>→</span>
+<div><b>Gate list</b>Genus picks real gates</div><span>→</span>
+<div><b>Layout</b>Innovus places and wires</div><span>→</span>
+<div><b>Checked layout</b>Calibre compares and checks</div><span>→</span>
+<div class="io"><b>Whole chip</b>imported next to the analog parts</div>
+</div>
+<p class="muted">After each arrow the same test runs again in the simulator (Xcelium), to show the design still does the same thing.</p>
+
+<h2>The stages, in order</h2>
+<ol class="steps">
+<li><h3>Look at your settings <code>make config</code></h3>
+<p>Prints what the tools will be given: the top module, the files, the clock. It runs nothing.</p>
+<p class="pass"><b>Pass sign:</b> the names and the clock period are the ones you meant.</p></li>
+<li><h3>Test the Verilog <code>make rtl_sim</code></h3>
+<p>The simulator runs your test against your Verilog. No gates are involved yet. This is the reference that every later test has to match.</p>
+<p class="pass"><b>Pass sign:</b> <code>[PASS]</code> in the log. Your own test prints it, so the test has to really check the outputs.</p></li>
+<li><h3>Turn the Verilog into gates <code>make syn</code></h3>
+<p>Genus reads the Verilog, the list of available gates with their speeds, and your clock target. It picks real gates that do the same job and are fast enough, and writes the gate list and the timing targets for the next stage.</p>
+<p class="pass"><b>Pass sign:</b> the log ends normally and the timing report says the slowest path is <code>MET</code>, meaning it still arrives before the next clock tick.</p></li>
+<li><h3>Test the gates <code>make syn_sim</code></h3>
+<p>The same test again, now on the gate list. It proves that choosing gates did not change what the design does.</p>
+<p class="pass"><b>Pass sign:</b> <code>[PASS]</code>. This and <code>MET</code> are different checks: one says the logic is right, the other that it is fast enough.</p></li>
+<li><h3>Place the gates and draw the wires <code>make pnr</code></h3>
+<p>Innovus sets the block's outline, builds the power rings, places every gate, builds the clock wiring, routes all other wires, and writes the layout file. Before this stage you edit one script by hand: the top name, the block's width and height, and the list of pins.</p>
+<p class="pass"><b>Pass sign:</b> a new layout file (<code>.gds</code>) with the time of this run. The script only checks that the file exists, so look at its time.</p></li>
+<li><h3>Test the routed block <code>make pnr_sim</code></h3>
+<p>The same test a third time, on the gate list that came out of place and route.</p>
+<p class="pass"><b>Pass sign:</b> <code>[PASS]</code>. This run has no real delays in it; those need a separate run that loads the delay file.</p></li>
+<li><h3>Compare layout and gate list <code>make lvs</code></h3>
+<p>Calibre checks that the layout holds the same parts, wired the same way, as the gate list.</p>
+<p class="pass"><b>Pass sign:</b> the report says <code>CORRECT</code>.</p></li>
+<li><h3>Check the drawing rules <code>make drc</code></h3>
+<p>Calibre checks the layout against the factory's rules for widths, gaps and coverage.</p>
+<p class="pass"><b>Pass sign:</b> there is no single word. A block by itself always shows some lines, because a few rules only make sense on a whole chip. Each remaining line has to be understood and sorted.</p></li>
+<li><h3>Work out the wire effects <code>make pex</code></h3>
+<p>Calibre works out the resistance and capacitance of the drawn wires, for a last circuit-level simulation.</p>
+<p class="pass"><b>Pass sign:</b> the extracted files exist and the simulation that uses them still passes.</p></li>
+</ol>
+
+<h2>The settings file</h2>
+<p>One text file of <code>NAME=value</code> lines. For a new design you fill in six things and leave the rest alone:</p>
+<table>
+<tr><th>Setting</th><th>What it is</th></tr>
+<tr><td>Top module</td><td>The name of the outermost block in your Verilog.</td></tr>
+<tr><td>Design files</td><td>Your Verilog files.</td></tr>
+<tr><td>Test files and test top</td><td>The Verilog that drives the design and checks its answers.</td></tr>
+<tr><td>Clock period</td><td>How long one clock tick is. For a 64 MHz clock, 15.625 ns.</td></tr>
+<tr><td>Clock pin, reset pin</td><td>Their names in your Verilog.</td></tr>
+</table>
+<p>The clock target lives in this one place. Change it, run the gate stage again, and place and route picks it up.</p>
+
+<h2>Starting your own design</h2>
+<ol>
+<li>Copy the flow template into your own folder. Never run inside the template.</li>
+<li>Put your Verilog and its test in the source folder.</li>
+<li>Copy the settings file and fill in the six things above.</li>
+<li>Run the first half: test, gates, test.</li>
+<li>Edit the place and route script: top name, outline size, pin list. Leave its power-ring and well sections alone.</li>
+<li>Run the second half: place and route, test, then the layout checks.</li>
+</ol>
+
+<h2>After the checks</h2>
+<ul>
+<li><b>Hand-over to the analog side.</b> The finished block is imported into the analog design program twice: once as a gate list, so it appears as a drawing with pins, and once as a layout. Give the digital supply its own names so it is not joined to the analog supply by accident.</li>
+<li><b>Filler cells.</b> Place and route adds cells that hold no logic. They can make the comparison check count extra parts; the fix is to tell the check to ignore those cells, and only those.</li>
+<li><b>Looking at signals.</b> Each test run saves a recording of every signal. Compare stages at the pins of the block: inner signals get renamed or removed once gates are chosen.</li>
+</ul>
+
+<h2>What this flow does not do for NR22</h2>
+<table>
+<tr><th style="width:26%">Missing</th><th>Why it matters</th></tr>
+<tr><td><b>Memories</b></td><td>The flow builds logic out of gates only. NR22 needs about 0.5 to 1 megabyte of memory, about half of its area.</td></tr>
+<tr><td><b>Pads</b></td><td>No bond pads or the protection around them. NR22 needs about 74.</td></tr>
+<tr><td><b>The whole chip</b></td><td>Putting block, memories and pads together, the chip edge, and metal fill.</td></tr>
+<tr><td><b>The chip size</b></td><td>The flow never produces one. You type the block's outline in. The size estimate is a <a href="../chip-size/">separate piece of work</a>.</td></tr>
+</table>
+
+<h2>Words</h2>
+<dl class="words">
+<dt>Verilog, RTL</dt><dd>Text that says what the logic does on each clock tick, before any real gates are chosen.</dd>
+<dt>Standard cell</dt><dd>A ready-made small layout of one gate or flip-flop. The tools build your logic out of them.</dd>
+<dt>Gate list (netlist)</dt><dd>A list of gates and which wire connects to which.</dd>
+<dt>Synthesis</dt><dd>Choosing real gates that behave like your Verilog.</dd>
+<dt>Place and route</dt><dd>Putting every gate at a spot and drawing the wires between them.</dd>
+<dt>GDS</dt><dd>The layout file: shapes on each layer of the chip. This is what goes to the factory.</dd>
+<dt>Testbench</dt><dd>Extra Verilog that feeds the design inputs and checks its outputs.</dd>
+<dt>LVS</dt><dd>Layout versus schematic: is the layout the same circuit as the gate list?</dd>
+<dt>DRC</dt><dd>Design rule check: does the layout obey the factory's drawing rules?</dd>
+<dt>PEX</dt><dd>Parasitic extraction: the resistance and capacitance of the drawn wires.</dd>
+</dl>
+
+<footer>This page explains the flow in general terms. The lab's own guide, its file paths and the factory's design kit are not public and are not shown here. Status: read and explained; the flow has not been run on NR22 yet.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How big is the chip? · NR22 digital chip</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="bar"><a class="brand" href="../">NR22 digital chip</a>
+<nav><a href="../">Overview</a><a class="here" href="./">Chip size</a><a href="../flow/">Verilog to layout</a></nav></div>
+<main>
+<h1>How big is the chip?</h1>
+<p class="subtitle">V1 · edited 17 Dec 2026, 09:53 CST · public summary of the size estimate of 16 December 2026 · an estimate, not a finished layout</p>
+
+<div class="hero">
+<div><div class="big">3.0 × 3.0 mm</div><div class="muted">9.00 mm² · the size to reserve</div></div>
+<ul>
+<li>Expected finished size: about <b>2.7 mm</b> per side with 1 MiB of packet memory, about <b>2.3 mm</b> with 512 KiB, both with two rows of pads.</li>
+<li>One simple row of 74 pads needs 2.98 mm by itself, whatever the memory size.</li>
+<li>The lean option is 2.5 × 2.5 mm with 512 KiB and two pad rows.</li>
+</ul>
+</div>
+
+<div class="box"><span class="mini">In short</span>
+<p>The chip is a small amount of logic, a lot of memory, and a ring of bond pads. The memory and the pad ring decide the size; the logic is about 2% of it. Each uncertain input was given a low, a middle and a high value, and the size was worked out for every combination that matters.</p></div>
+
+<h2>What is on the chip</h2>
+<ul>
+<li>Inputs from four recording chips of 1,024 channels each.</li>
+<li>Spike detection for every channel, a time stamp, and a sorter that puts the spikes from all four chips in time order.</li>
+<li>A packet builder and a packet queue that holds data while the radio is busy. The queue is the largest memory: 512 KiB rides out a 50 ms radio stall, 1 MiB a 100 ms stall.</li>
+<li>About 74 bond pads around the edge.</li>
+</ul>
+
+<h2>Where the area goes</h2>
+<figure><img src="figures/breakdown.svg" alt="Stacked bars of chip area by part for 512 KiB and 1 MiB of packet memory. The pad ring and the packet queue are the two largest parts in both.">
+<figcaption>Middle case, two pad rows. Areas in mm².</figcaption></figure>
+<table>
+<tr><th>Part</th><th class="n">512 KiB</th><th class="n">1 MiB</th></tr>
+<tr><td>Packet queue memory</td><td class="n">1.23</td><td class="n">2.46</td></tr>
+<tr><td>Event sorter memory</td><td class="n">0.86</td><td class="n">0.86</td></tr>
+<tr><td>Filter and peak memories</td><td class="n">0.19</td><td class="n">0.19</td></tr>
+<tr><td>Logic</td><td class="n">0.15</td><td class="n">0.15</td></tr>
+<tr><td>Routing space between blocks</td><td class="n">0.61</td><td class="n">0.92</td></tr>
+<tr><td>Pad ring and chip edge</td><td class="n">2.27</td><td class="n">2.71</td></tr>
+<tr><td><b>Whole chip</b></td><td class="n"><b>5.32</b> (2.31 mm side)</td><td class="n"><b>7.31</b> (2.70 mm side)</td></tr>
+</table>
+<p>The pad ring is the largest single item, a little under 40% of the chip.</p>
+
+<h2>Does it fit?</h2>
+<figure><img src="figures/floorplans.svg" alt="Two trial floorplans drawn to scale: all memory blocks, the logic and 74 pads placed inside a 3.0 mm chip with one pad row, and inside a 2.5 mm chip with two pad rows.">
+<figcaption>Trial floorplans, to scale. Every block was placed by a simple packing program, not by a layout tool.</figcaption></figure>
+
+<h2>How sure is the number</h2>
+<figure><img src="figures/distribution.svg" alt="Two histograms of chip side length from 20,000 model runs. With 512 KiB, 90% of runs fit in 2.5 mm and all fit in 3.0 mm. With 1 MiB, 98% fit in 3.0 mm.">
+<figcaption>20,000 runs of the size model, each uncertain input drawn between its low and high value. These are model runs, not measurements.</figcaption></figure>
+<table>
+<tr><th>Packet memory</th><th class="n">1 in 10 smaller than</th><th class="n">Middle</th><th class="n">9 in 10 smaller than</th><th class="n">Fits in 3.0 mm</th></tr>
+<tr><td>512 KiB</td><td class="n">2.25 mm</td><td class="n">2.37 mm</td><td class="n">2.50 mm</td><td class="n">100%</td></tr>
+<tr><td>1 MiB</td><td class="n">2.64 mm</td><td class="n">2.77 mm</td><td class="n">2.91 mm</td><td class="n">98%</td></tr>
+</table>
+<figure><img src="figures/sensitivity.svg" alt="Bars showing how far the chip side moves when each uncertain input goes from its low to its high value. The height of the memory edge circuits, the pad ring depth and the routing space move it most.">
+<figcaption>Which unknowns move the answer most (1 MiB, two pad rows; middle case 2.70 mm).</figcaption></figure>
+
+<h2>How it was estimated</h2>
+<ol>
+<li><b>Memory.</b> Each memory block is the grid of storage cells plus a strip of circuits along two edges. The cell size is known; the strips were given a low, middle and high value.</li>
+<li><b>Logic.</b> The design was turned into gates once in a trial run, then spread out to a normal placement density.</li>
+<li><b>Pads and edge.</b> The number of pads and their spacing set a minimum side length, and the ring takes a fixed depth on all four sides.</li>
+<li><b>Check against published chips.</b> The model's memory density sits inside the range reported for three published chips in the same process: about 0.18 to 0.26 µm² per bit including edge circuits (<a href="https://arxiv.org/pdf/2006.14256">Arnold</a>, <a href="https://arxiv.org/pdf/2007.08952">Quentin</a>, <a href="https://arxiv.org/pdf/2310.09094">a third microcontroller</a>). The middle case of the model is 0.21.</li>
+</ol>
+
+<h2>What is not done</h2>
+<ul>
+<li>No memory block has been generated yet, so the edge-circuit sizes are estimates.</li>
+<li>Speed at 64 MHz has not been checked with the real gate library.</li>
+<li>No real place and route run and no layout checks.</li>
+<li>No power estimate.</li>
+<li>Whether this is a separate chip at all, or a block inside another chip, is still open.</li>
+</ul>
+
+<h2>Cost yardstick</h2>
+<p>At the public multi-project price of about US$18,000 per mm² (<a href="https://www.cmc.ca/globalfoundries-22fdx-fdsoi-22-nm/">CMC price list</a>), 3.0 × 3.0 mm is about $162,000 and 2.5 × 2.5 mm about $112,000. The lab's own price may differ.</p>
+
+<footer>This is a summary for the web. The full report with every input value stays in the lab, because some inputs come from the factory's design kit, which is not public.</footer>
+</main>
+</body>
+</html>

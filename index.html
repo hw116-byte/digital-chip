@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NR22 digital chip</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="bar"><a class="brand" href="./">NR22 digital chip</a>
+<nav><a class="here" href="./">Overview</a><a href="chip-size/">Chip size</a><a href="flow/">Verilog to layout</a></nav></div>
+<main>
+<h1>NR22 digital chip</h1>
+<p class="subtitle">V1 · edited 17 Dec 2026, 09:53 CST · working notes on a digital chip that finds spikes in the data of four neural recording chips and packs them for a radio.</p>
+
+<div class="box"><span class="mini">In short</span>
+<ul>
+<li><b>What it does.</b> It takes 4,096 channels of brain recording, keeps only the spikes, and sends them out as small packets.</li>
+<li><b>Where it stands.</b> The whole design runs in simulation and on a test board with made-up input, and gives the same answer in both. It has not yet been tested with a live recording chip, and no chip layout exists.</li>
+<li><b>Current answer on size.</b> Reserve 3.0 × 3.0 mm; the expected finished size is 2.3 to 2.7 mm per side.</li>
+</ul></div>
+
+<div class="chain" role="img" aria-label="Signal chain: four recording chips feed shared-noise removal, then spike detection, time stamping, sorting into time order, packet building, a packet queue, and the radio.">
+<div class="io"><b>4 recording chips</b>1,024 channels each</div><span>→</span>
+<div><b>Remove shared noise</b>subtract what all channels have in common</div><span>→</span>
+<div><b>Detect</b>a dip below a noise-based threshold</div><span>→</span>
+<div><b>Time stamp and sort</b>put spikes from all chips in time order</div><span>→</span>
+<div><b>Pack and queue</b>hold packets while the radio is busy</div><span>→</span>
+<div class="io"><b>Radio</b></div>
+</div>
+
+<h2>1 · Which detector, and does the design work?</h2>
+<p class="muted">12 December 2026</p>
+<div class="cards">
+<div class="card"><div class="when">12 Dec · software pilot</div><h3>Which spike detector should we try first?</h3>
+<p>Known test pulses were added to old recordings and two methods compared: a plain threshold on the dip, and an "energy" method that reacts to fast changes.</p>
+<div class="res"><b>Result.</b> With pulse shapes taken from real recordings the two were close (69.6% against 72.7% of 6,060 pulses found), so the simpler threshold was built first.<br><span class="muted">Not shown: a false-alarm rate or a final threshold.</span></div></div>
+
+<div class="card"><div class="when">12 Dec · simulation</div><h3>The full 4,096-channel design in simulation</h3>
+<p>The whole chain was written as hardware code and run against a software model of itself, for both detectors.</p>
+<img src="assets/detector-choice.png" alt="Left: precision against recall for the threshold and energy detectors at several settings. Right: share of added pulses recovered for two families of pulse shape.">
+<div class="res"><b>Result.</b> The threshold at about 4.5 times the noise level scored best (0.815 against 0.789) and needed less memory. 201 million samples gave zero mismatches, and a 512 KiB queue lost nothing through two 50 ms radio stops.<br><span class="muted">Simulation only.</span></div></div>
+
+<div class="card"><div class="when">12 Dec · tool</div><h3>A viewer to watch detection happen</h3>
+<p>An offline viewer replays the simulation for every channel: the raw trace, the trace after shared noise is removed, the filtered trace and the threshold.</p>
+<img src="assets/viewer.png" alt="Screenshot of the viewer: a grid of 4,096 channels with detections marked, and three traces for one channel with the threshold drawn in.">
+<div class="res"><b>Result.</b> A newcomer can click any channel and see why a spike was or was not reported.<br><span class="muted">Shows examples; it does not measure accuracy.</span></div></div>
+</div>
+
+<h2>2 · Checking it and stressing it</h2>
+<p class="muted">14 December 2026</p>
+<div class="cards">
+<div class="card"><div class="when">14 Dec · audit</div><h3>How far is the detector really verified?</h3>
+<p>The full simulation was run again and scored with a separate, independent script.</p>
+<div class="res"><b>Result.</b> Outputs were identical byte for byte. At the 4.5 threshold the detector found 27,423 of 39,473 labelled peaks (69.5%) with 397 reports that matched nothing.<br><span class="muted">Not verified: real spikes, chip area, power.</span></div></div>
+
+<div class="card"><div class="when">14 Dec · plan and simulation</div><h3>What should the next demo prove?</h3>
+<p>A one-button self-test was defined: the design makes its own 4,096 channels of input and must return an exact, known answer.</p>
+<div class="res"><b>Result.</b> Expected answer fixed at 38,610 spikes in 11,638 packets with nothing dropped. It also exposed the main weakness: when noise suddenly doubles, false reports jump from 11 to 4,866 in 100 ms.</div></div>
+
+<div class="card"><div class="when">14 Dec · hardware</div><h3>First run on a real test board</h3>
+<p>The detector was shrunk and the self-test loaded onto a programmable test board (an FPGA), twice.</p>
+<div class="res"><b>Result.</b> Pass both times: 38,610 spikes, 11,638 packets, 2,932,776 bytes, none dropped, the same as simulation. The detector shrank from 2,293 to 317 logic cells.<br><span class="muted">Input was made up inside the board, not from a recording chip.</span></div></div>
+
+<div class="card"><div class="when">14 Dec · experiment</div><h3>Raising the threshold when noise jumps</h3>
+<p>A small guard raises the threshold by a quarter for a moment when many channels swing together.</p>
+<div class="res"><b>Result.</b> After a noise doubling, false reports fell from 4,866 to 1,362, but real matches also fell from 581 to 542 of 895. Kept as a logged signal only; the plain threshold stays.</div></div>
+
+<div class="card"><div class="when">14 Dec · recordings</div><h3>Stress test on real recordings</h3>
+<p>Known pulses were added to 26 real recordings and the background was made 1.5 and 2 times louder.</p>
+<div class="res"><b>Result.</b> The reference detector found 68.3%, 47.4% and 35.9% of 107,057 pulses as the background grew. One alternative kept 81.7% at double noise but made ten times as many reports.<br><span class="muted">No method was chosen from this.</span></div></div>
+
+<div class="card"><div class="when">14 Dec · recordings</div><h3>A retuned low-cost detector</h3>
+<p>The filter and noise tracker were retuned on 5 sessions and tested on 15 others.</p>
+<div class="res"><b>Result.</b> Weak pulses found rose from 35.3% to 37.8% at normal noise and fell at double noise, for about 13% more logic. Not enough to replace the original.</div></div>
+
+<div class="card"><div class="when">14 Dec · recordings</div><h3>Filters that learn the noise</h3>
+<p>One learned set of filters, shared by all channels, was tested on the same held-out sessions.</p>
+<img src="assets/adaptive.png" alt="Share of test pulses recovered by the retuned detector and by the adaptive filters, by pulse strength and by pulse shape.">
+<div class="res"><b>Result.</b> Weak test pulses found rose from 37.5% to 52.6%, but for pulses shaped like recorded spikes the gain was small (36.7% to 39.4%), and there was none at double noise.<br><span class="muted">Not run on hardware.</span></div></div>
+
+<div class="card"><div class="when">14 Dec · reading</div><h3>What counts as a good spike detector?</h3>
+<p>Ten papers were reviewed and their rules replayed on the same recordings, with false reports held equal.</p>
+<img src="assets/benchmarks.png" alt="Six comparisons of the adaptive filters against a simple threshold, with error bars. The gain is clear for test pulses and not clear on unmodified recordings.">
+<div class="res"><b>Result.</b> The adaptive filters beat a simple threshold on added pulses (54.5% against 49.3%), but on unmodified recordings the difference was too small to call.</div></div>
+</div>
+
+<h2>3 · Towards the chip</h2>
+<p class="muted">16 and 17 December 2026</p>
+<div class="cards">
+<div class="card"><div class="when">16 Dec · brief</div><h3>What exactly are we sizing?</h3>
+<p>A one-page map of the chain with a first count of the memory it needs.</p>
+<div class="res"><b>Result.</b> For 4,096 channels: 48 KiB for the four detectors, 104 KiB for the sorter, 512 KiB proposed for the packet queue.<br><span class="muted">No area yet at this point.</span></div></div>
+
+<div class="card"><div class="when">16 Dec · simulation</div><h3>Does the test-signal generator keep up?</h3>
+<p>Three one-second runs at full speed, at normal and two much denser spike rates.</p>
+<div class="res"><b>Result.</b> All 128,000,000 samples arrived in order each time, with nothing lost. Recovery fell from 69.6% to 54.9% as the spikes got denser.</div></div>
+
+<div class="card link"><div class="when">16 Dec · estimate</div><h3>How big is the chip?</h3>
+<p>Memory, logic and pad ring sized from what could be measured, with a low, middle and high value for the rest.</p>
+<div class="res"><b>Result.</b> Reserve 3.0 × 3.0 mm. Expected 2.7 mm per side with 1 MiB of packet memory, 2.3 mm with 512 KiB.</div>
+<a class="go" href="chip-size/">Open the size summary →</a></div>
+
+<div class="card link"><div class="when">17 Dec · walkthrough</div><h3>From Verilog to layout, step by step</h3>
+<p>What each stage of the lab's digital flow does, what you type, and the sign that it passed.</p>
+<div class="res"><b>Result.</b> Nine stages, each with a clear pass sign. The flow builds logic only: memories, pads and the chip size are separate work.</div>
+<a class="go" href="flow/">Open the walkthrough →</a></div>
+</div>
+
+<h2>What is still open</h2>
+<ul>
+<li>A test with a live recording chip instead of made-up input.</li>
+<li>How well it finds real spikes; so far the truth is only known for pulses that were added on purpose.</li>
+<li>The radio link, power, and a run of the chip design tools on the real gate library.</li>
+<li>Generated memory blocks, a real layout, and the layout checks.</li>
+</ul>
+
+<footer>Working notes, not a publication. Numbers are from simulations, a test board and replays of earlier recordings, as stated on each card. Lab-internal files, recording names and the factory's design kit are not shown here.</footer>
+</main>
+</body>
+</html>
