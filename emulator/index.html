@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emulator V2 and matched signal strength · NR22 digital chip</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="emulator.css">
+<script src="emulator.js" defer></script>
+</head>
+<body>
+<div class="bar"><a class="brand" href="../">NR22 digital chip</a>
+<nav aria-label="Main"><a href="../">Overview</a><a href="../verification/">Verification</a><a class="here" aria-current="page" href="./">Emulator V2</a><a href="../chip-size/">Chip size</a><a href="../flow/">Verilog to layout</a></nav></div>
+<main>
+<h1>Does a more realistic background change spike detection?</h1>
+<p class="subtitle">17 December 2026 · We added two interference patterns to the Verilog emulator and reran the same detector with spikes scaled to the noise on each channel.</p>
+<div class="box intro">
+<span class="mini">What changed</span>
+<p><b>V2 reproduces shared interference more closely.</b> It also comes closer to the number of reports the recordings generate. The original emulator is still useful for quiet tests. Neither version consistently predicts how many spikes the detector will find.</p>
+<p>At 5× noise, the original emulator found <b>126 of 162</b> SpikeInterface pulses. V2 found <b>138</b> with the tone profile and <b>97</b> with the pickup profile. The four recordings ranged from <b>124 to 135</b> hits on those same 162 tests.</p>
+</div>
+
+<h2 id="compare-snr">Compare the same signal-to-noise ratio</h2>
+<p>A 60-count pulse is easy to see on a quiet channel and can disappear on a noisy one. Here, <b>5×</b> means that the pulse reached five times the typical local background variation <em>after</em> filtering. We checked the actual ratio in each replay. Every scored pulse was within 5% of its target.</p>
+
+<figure class="comparison">
+<form id="compare" hidden>
+<fieldset class="strength"><legend>Peak relative to noise</legend>
+<label><input type="radio" name="level" value="3">3×</label>
+<label><input type="radio" name="level" value="4">4×</label>
+<label><input type="radio" name="level" value="5" checked>5×</label>
+<label><input type="radio" name="level" value="6">6×</label>
+<label><input type="radio" name="level" value="8">8×</label>
+</fieldset>
+<div class="controls">
+<label>Pulse shapes<select name="family"><option>SpikeInterface</option><option>MEArec</option></select></label>
+<label>Test positions<select name="subset"><option value="shared">Shared across 8 inputs</option><option value="all">All eligible per run</option><option value="external">Shared with MEArec</option></select></label>
+</div>
+<label class="common"><input type="checkbox" name="tight"> Require a closer timing match (±192 µs)</label>
+</form>
+<div aria-live="polite" aria-atomic="true">
+<h3 id="overview">SpikeInterface pulses at 5× noise · ±384 µs</h3>
+<div id="results"><div class="result neutral">
+<div class="result-label">Original emulator</div><div class="track" aria-hidden="true"><div style="width:77.7778%"></div></div>
+<div class="fraction"><b>77.8%</b><span>126 / 162</span></div>
+</div>
+<div class="result emulated">
+<div class="result-label">V2 tone</div><div class="track" aria-hidden="true"><div style="width:85.1852%"></div></div>
+<div class="fraction"><b>85.2%</b><span>138 / 162</span></div>
+</div>
+<div class="result recorded">
+<div class="result-label">Unflagged recording A</div><div class="track" aria-hidden="true"><div style="width:76.5432%"></div></div>
+<div class="fraction"><b>76.5%</b><span>124 / 162</span></div>
+</div>
+<div class="result recorded">
+<div class="result-label">Unflagged recording B</div><div class="track" aria-hidden="true"><div style="width:83.3333%"></div></div>
+<div class="fraction"><b>83.3%</b><span>135 / 162</span></div>
+</div>
+<div class="result emulated">
+<div class="result-label">V2 pickup</div><div class="track" aria-hidden="true"><div style="width:59.8765%"></div></div>
+<div class="fraction"><b>59.9%</b><span>97 / 162</span></div>
+</div>
+<div class="result recorded">
+<div class="result-label">Flagged recording A</div><div class="track" aria-hidden="true"><div style="width:78.3951%"></div></div>
+<div class="fraction"><b>78.4%</b><span>127 / 162</span></div>
+</div>
+<div class="result recorded">
+<div class="result-label">Flagged recording B</div><div class="track" aria-hidden="true"><div style="width:77.7778%"></div></div>
+<div class="fraction"><b>77.8%</b><span>126 / 162</span></div>
+</div>
+<div class="result neutral white">
+<div class="result-label">White noise</div><div class="track" aria-hidden="true"><div style="width:88.8889%"></div></div>
+<div class="fraction"><b>88.9%</b><span>144 / 162</span></div>
+</div>
+<div class="result neutral" hidden>
+<div class="result-label">MEArec background</div><div class="track" aria-hidden="true"><div style="width:0.0000%"></div></div>
+<div class="fraction"><b>0.0%</b><span>0 / 1</span></div>
+</div></div>
+<p id="error"></p>
+<p id="subset-note" class="muted">Each row uses the same 162 test positions. Positions must qualify on all eight backgrounds.</p>
+</div>
+<figcaption>Bars show the fraction of added pulses detected on the center contact. An A or B row is one separate recording. The orange rows under each V2 profile show its comparison files. White noise is a control. The optional MEArec background uses a smaller set of channels.</figcaption>
+</figure>
+<p><b>Look at the denominators.</b> The largest pulses were also the likeliest to exceed the input range. For one flagged recording, 989 of 2,560 scheduled SpikeInterface pulses would have clipped and 350 already had a report nearby. Only 1,141 qualified after all exclusions. Skipped pulses can also change how the detector adapts to later pulses. Changing the strength can change which positions qualify.</p>
+
+<h2 id="fit">How close are the predictions?</h2>
+<p>For each of the four test files we measured the gap between its recovery rate and the emulator’s rate in percentage points. We averaged the absolute gaps equally across four recordings, two waveform families and five strengths. A smaller gap means a closer prediction.</p>
+<div class="table-window" role="region" aria-label="Recovery prediction gaps" tabindex="0"><table>
+<thead><tr><th>Which positions count?</th><th class="n">Original</th><th class="n">V2</th></tr></thead>
+<tbody>
+<tr><td>Same positions across eight backgrounds</td><td class="n">9.5 pts</td><td class="n">10.4 pts</td></tr>
+<tr><td>Same positions per recording and both emulators</td><td class="n">10.8 pts</td><td class="n">9.1 pts</td></tr>
+<tr><td>All qualifying positions in each run</td><td class="n">10.7 pts</td><td class="n">10.7 pts</td></tr>
+</tbody></table></div>
+<p>The comparison changes with the exclusions. The first row uses the common set for the eight full-size inputs, from 20 to 171 positions per strength and waveform family. The second retains more positions by matching just the two emulators and one file at a time. The last uses different denominators. Four recordings from one day are too few to settle which model predicts recovery better.</p>
+
+<h2 id="background">What V2 models better</h2>
+<p>We estimated one repeating pattern near 1 kHz and another near 60 Hz, each from a different two-second recording excerpt. We averaged each channel’s samples by position in the cycle. The Verilog plays the resulting pattern with fresh, repeatable noise. Neighboring channels can respond to the same interference with different amplitudes and phases.</p>
+<p>We reserved four other files for this comparison. They appeared in earlier studies, but neither new profile used their samples for fitting. For comparison we paired the tone profile with files without a pickup flag and the pickup profile with flagged files. A flag does not identify the cause of the signal.</p>
+<div class="table-window" role="region" aria-label="Background measurements" tabindex="0"><table id="signals">
+<thead><tr><th>Background alone</th><th class="n">Spread<br>in counts</th><th class="n">Typical trigger<br>in counts</th><th class="n">Channel<br>correlation</th><th class="n">Reports per<br>channel per s</th></tr></thead>
+<tbody><tr><td>Original emulator</td><td class="n">2.6</td><td class="n">11.5</td><td class="n">0.039</td><td class="n">0.08</td></tr>
+<tr class="new"><td>V2 tone</td><td class="n">36.0</td><td class="n">143.8</td><td class="n">0.985</td><td class="n">1.99</td></tr>
+<tr><td>Unflagged recording A</td><td class="n">9.1</td><td class="n">41.8</td><td class="n">0.969</td><td class="n">0.39</td></tr>
+<tr><td>Unflagged recording B</td><td class="n">31.1</td><td class="n">127.9</td><td class="n">0.984</td><td class="n">11.20</td></tr>
+<tr class="new"><td>V2 pickup</td><td class="n">26.3</td><td class="n">94.2</td><td class="n">0.927</td><td class="n">181.27</td></tr>
+<tr><td>Flagged recording A</td><td class="n">9.6</td><td class="n">42.8</td><td class="n">0.967</td><td class="n">257.41</td></tr>
+<tr><td>Flagged recording B</td><td class="n">98.6</td><td class="n">202.0</td><td class="n">0.917</td><td class="n">329.37</td></tr>
+<tr><td>White noise</td><td class="n">3.0</td><td class="n">13.5</td><td class="n">0.023</td><td class="n">0.27</td></tr>
+<tr><td>MEArec background</td><td class="n">3.7</td><td class="n">16.8</td><td class="n">0.196</td><td class="n">13.72</td></tr></tbody></table></div>
+<p><b>The improvement is clearest in shared interference.</b> Channel correlation was 0.039 on the original emulator, 0.985 and 0.927 on V2, and 0.917 to 0.984 across the four files. The V2 pickup mode still produced fewer background reports than either flagged recording. These reports include any natural activity in the files.</p>
+<p class="muted">Channel correlation is the 90th percentile of absolute pairwise correlations within the 64-contact reference groups, after filtering. Spread uses the median absolute deviation divided by 0.67449. The trigger is the median of time-averaged per-channel thresholds. Report rates include all active contacts.</p>
+
+<h2 id="rate">Can it still run at full rate?</h2>
+<p>In two separate 4,096-channel simulations, each mode delivered <b>128 million samples in one simulated second</b>. The stream preserved order and lost no reports at the always-ready merger. Pickup clipped 3,901 input samples and saturated 1,879 event amplitudes. The tone run had neither problem.</p>
+<p>These checks used the emulator’s built-in spike amplitudes. The matched tests above used the external templates. FPGA timing, the live receiver, packet delivery and the radio still need hardware testing.</p>
+
+<h2 id="method">How we tested</h2>
+<details class="method"><summary>What counts as a matched spike?</summary>
+<ul>
+<li>In each trial we measured noise over the preceding 4,096 samples on the original filtered channel, about 131 ms. We divided the median absolute deviation from the median by 0.67449. For interference this is a robust scale, with no assumption that the signal follows a normal distribution.</li>
+<li>We scaled the whole spatial waveform together before rounding to input counts. We measured the center-channel trough in the difference between the paired and original filtered traces over 125 samples. We rejected deviations beyond 5% of target.</li>
+<li>We excluded a previously masked position in each group of 32, zero noise scale, additions that would clip any contact, and windows with an existing report on the same center within ±12 samples. A hit required a new center report within ±12 samples of the original template trough. The tighter option uses ±6 samples without changing eligibility.</li>
+<li>The same shuffled schedule assigns each center one pulse at each strength. Each group receives at most one pulse every 144 scans. Previously added pulses and skipped additions can affect later detector state. Background activity can coincide with a test pulse.</li>
+</ul></details>
+<details class="method"><summary>Which signals and Verilog were used?</summary>
+<ul>
+<li>One 1,024-channel detector tile received 512 active inputs in eight separate reference groups, with zero padding in the other groups. A baseline and two injection runs used 73,728 scans each at 31,250 samples per second. Scoring covered scans 26,624 through 72,703, about 1.47 seconds.</li>
+<li><a href="https://spikeinterface.readthedocs.io/en/0.105.0/api.html#spikeinterface.generation.generate_templates">SpikeInterface</a> supplied 64 synthetic spatial templates. The <a href="https://spikeinterface.readthedocs.io/en/stable/get_started/quickstart.html">public MEArec example</a> supplied ten other templates. We averaged the waveform variants for each unit, resampled to the test rate and aligned its strongest contact to the chosen center. The positions are illustrative.</li>
+<li>The optional MEArec background uses four consecutive blocks of 32 channels arranged as 128 logical inputs. The test counts new injections only. The <a href="../verification/#mearec">earlier native-label experiment</a> answers a different question.</li>
+<li>Across all 27 replays, a separately coded integer model checked the reference values, filtered samples, thresholds and event outputs. All 3,141,471 event reports agreed in clock cycle, channel, timestamp and signed amplitude.</li>
+</ul></details>
+<p><b>What remains uncertain?</b> The repeating profiles cannot recreate every change in noise, spontaneous burst, drift or electrode interaction. The tests measure known additions. Biological sensitivity and the false-alarm rate on living tissue remain open.</p>
+<h2>Download the results</h2>
+<div class="downloads"><a href="recovery.csv" download>Recovery and achieved ratios</a><a href="exclusions.csv" download>Exclusions</a><a href="per-file.csv" download>Per-file comparison</a><a href="backgrounds.csv" download>Background measurements</a></div>
+<footer>Aggregate CSV files · <a href="../verification/">Earlier fixed-amplitude tests</a> · <a href="../">Project overview</a></footer>
+</main>
+<script id="values" type="application/json">{"SpikeInterface":{"shared":{"3":[[14,171,14],[39,171,39],[11,171,11],[33,171,33],[47,171,47],[22,171,22],[98,171,98],[36,171,36]],"4":[[73,168,73],[102,168,102],[62,168,62],[91,168,91],[83,168,83],[75,168,75],[130,168,130],[102,168,102]],"5":[[126,162,126],[138,162,138],[124,162,124],[135,162,135],[97,162,97],[127,162,127],[126,162,126],[144,162,144]],"6":[[122,127,122],[127,127,127],[124,127,124],[125,127,125],[105,127,105],[110,127,109],[106,127,105],[127,127,127]],"8":[[79,79,79],[79,79,79],[79,79,79],[79,79,79],[71,79,70],[73,79,73],[67,79,67],[79,79,79]]},"all":{"3":[[34,432,34],[105,495,105],[36,488,36],[109,492,109],[90,408,89],[57,364,57],[189,308,187],[87,496,87],[13,123,13]],"4":[[188,469,188],[287,496,287],[198,494,198],[270,492,270],[182,415,180],[167,377,167],[213,276,213],[283,496,283],[49,121,49]],"5":[[379,490,379],[431,493,431],[374,495,374],[415,492,415],[228,401,226],[288,390,288],[194,243,194],[447,496,447],[105,124,105]],"6":[[480,496,480],[487,493,487],[486,496,486],[483,490,483],[279,384,279],[309,389,308],[152,184,151],[494,496,494],[123,124,123]],"8":[[496,496,496],[492,492,492],[495,495,495],[485,485,485],[257,336,256],[301,357,300],[111,130,111],[496,496,496],[124,124,124]]},"external":{"3":[[6,43,6],[10,43,10],[4,43,4],[9,43,9],[11,43,11],[11,43,11],[25,43,25],[9,43,9],[4,43,4]],"4":[[18,42,18],[26,42,26],[14,42,14],[25,42,25],[21,42,21],[32,42,32],[30,42,30],[22,42,22],[21,42,21]],"5":[[35,45,35],[41,45,41],[31,45,31],[38,45,38],[26,45,26],[38,45,38],[35,45,35],[39,45,39],[38,45,38]],"6":[[24,26,24],[26,26,26],[24,26,24],[26,26,26],[19,26,19],[19,26,19],[21,26,21],[26,26,26],[26,26,26]],"8":[[14,14,14],[14,14,14],[14,14,14],[14,14,14],[14,14,14],[14,14,14],[13,14,13],[14,14,14],[14,14,14]]}},"MEArec":{"shared":{"3":[[14,142,11],[31,142,27],[7,142,5],[27,142,24],[31,142,28],[21,142,18],[79,142,73],[22,142,20]],"4":[[45,111,42],[65,111,60],[39,111,36],[52,111,48],[41,111,37],[43,111,39],[88,111,80],[57,111,55]],"5":[[63,85,60],[69,85,65],[68,85,65],[61,85,58],[47,85,45],[55,85,52],[66,85,59],[74,85,71]],"6":[[63,67,59],[63,67,60],[62,67,59],[55,67,51],[52,67,48],[59,67,54],[55,67,52],[67,67,63]],"8":[[20,20,20],[20,20,20],[20,20,20],[20,20,20],[18,20,18],[16,20,16],[17,20,17],[20,20,20]]},"all":{"3":[[45,460,37],[108,488,97],[34,487,29],[117,485,104],[73,387,63],[52,377,45],[151,250,138],[67,495,63],[14,121,12]],"4":[[174,472,164],[280,495,258],[190,488,178],[252,483,231],[148,383,131],[143,376,128],[154,190,140],[252,492,235],[51,121,47]],"5":[[359,485,334],[410,489,371],[358,489,330],[384,483,357],[193,355,173],[244,386,228],[118,144,108],[444,496,414],[107,124,98]],"6":[[469,495,429],[474,491,432],[472,494,433],[449,485,406],[246,342,219],[291,374,266],[84,100,80],[492,496,452],[121,124,113]],"8":[[496,496,459],[482,485,436],[492,493,447],[473,480,426],[226,295,208],[288,341,264],[34,38,31],[496,496,458],[124,124,114]]},"external":{"3":[[4,32,4],[7,32,6],[2,32,0],[6,32,5],[9,32,7],[8,32,5],[17,32,15],[9,32,9],[7,32,6]],"4":[[11,29,11],[17,29,15],[12,29,11],[14,29,13],[13,29,11],[19,29,17],[24,29,21],[14,29,14],[14,29,14]],"5":[[16,22,16],[16,22,16],[18,22,17],[15,22,14],[12,22,11],[19,22,18],[18,22,15],[19,22,19],[21,22,19]],"6":[[13,14,11],[13,14,12],[12,14,11],[13,14,11],[12,14,11],[11,14,8],[12,14,11],[14,14,12],[14,14,13]],"8":[[4,4,4],[4,4,4],[4,4,4],[4,4,4],[4,4,4],[4,4,4],[4,4,4],[4,4,4],[4,4,4]]}}}</script>
+</body>
+</html>

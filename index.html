@@ -8,17 +8,17 @@
 </head>
 <body>
 <div class="bar"><a class="brand" href="./">NR22 digital chip</a>
-<nav aria-label="Main"><a class="here" aria-current="page" href="./">Overview</a><a href="verification/">Verification</a><a href="chip-size/">Chip size</a><a href="flow/">Verilog to layout</a></nav></div>
+<nav aria-label="Main"><a class="here" aria-current="page" href="./">Overview</a><a href="verification/">Verification</a><a href="emulator/">Emulator V2</a><a href="chip-size/">Chip size</a><a href="flow/">Verilog to layout</a></nav></div>
 <main>
 <h1>NR22 digital chip</h1>
-<p class="subtitle">V2 · 17 Dec 2026 · working notes on a digital chip that finds spikes in the data of four neural recording chips and packs them for a radio.</p>
+<p class="subtitle">V3 · 17 Dec 2026 · working notes on a digital chip that finds spikes in the data of four neural recording chips and packs them for a radio.</p>
 
 <div class="box"><span class="mini">In short</span>
 <ul>
 <li><b>What it does.</b> The design reads 4,096 channels, detects candidate spikes and packs their times and amplitudes for transmission.</li>
 <li><b>Where it stands.</b> An FPGA self-test with internally generated input matched the simulation counters and signature twice. A live recording chip, the radio and the physical chip layout still need testing.</li>
 <li><b>Current answer on size.</b> The <a href="chip-size/">planning target is 3.0 × 3.0 mm</a> for a separate chip with 1 MiB of packet memory. The memory shapes and pad layout are still open.</li>
-<li><b>Latest test.</b> The Verilog matched a separate model. Recovery of 60-count test spikes fell from 99.6% on the emulator to 26.1% on recordings without a pickup flag. <a href="verification/">Explore the evidence →</a></li>
+<li><b>Latest test.</b> The new emulator recreates shared interference more closely. At the same signal-to-noise ratio, background pattern still changes which spikes the detector finds. <a href="emulator/">Compare V1, V2 and four recordings →</a></li>
 </ul></div>
 
 <div class="chain" role="img" aria-label="Signal chain: four recording chips feed shared-noise removal, then spike detection, time stamping, sorting into time order, packet building, a packet queue, and the radio.">
@@ -106,6 +106,11 @@
 <p>We ran new SpikeInterface pulses through the Verilog on eight backgrounds. A separate software checker predicted every event.</p>
 <div class="res"><b>Result.</b> All 2,036,631 reports agreed. The same detector missed many more test spikes on recorded backgrounds.</div>
 <a class="go" href="verification/">Compare the backgrounds →</a></div>
+
+<div class="card link"><div class="when">17 Dec · emulator V2</div><h3>How much does noise change the result?</h3>
+<p>Two new Verilog profiles reproduce a steady tone and electrical pickup. We tested the same detector at five signal-to-noise ratios with two families of spikes.</p>
+<div class="res"><b>Result.</b> At five times the local noise, the detector found 85.2% of the SpikeInterface pulses on the tone profile and 59.9% on pickup. The four comparison recordings ranged from 76.5% to 83.3%.</div>
+<a class="go" href="emulator/">Explore matched signal strengths →</a></div>
 
 <div class="card link"><div class="when">17 Dec · walkthrough</div><h3>From Verilog to layout, step by step</h3>
 <p>What each stage of the lab's digital flow does, what you type, and the sign that it passed.</p>

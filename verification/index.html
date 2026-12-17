@@ -9,14 +9,15 @@
 </head>
 <body>
 <div class="bar"><a class="brand" href="../">NR22 digital chip</a>
-<nav aria-label="Main"><a href="../">Overview</a><a class="here" aria-current="page" href="./">Verification</a><a href="../chip-size/">Chip size</a><a href="../flow/">Verilog to layout</a></nav></div>
+<nav aria-label="Main"><a href="../">Overview</a><a class="here" aria-current="page" href="./">Verification</a><a href="../emulator/">Emulator V2</a><a href="../chip-size/">Chip size</a><a href="../flow/">Verilog to layout</a></nav></div>
 <main>
 <h1>How do we know the detector works?</h1>
 <p class="subtitle">17 December 2026 · We checked the Verilog against a second implementation and then asked how many known spikes both missed.</p>
 
 <div class="box">
-<span class="mini">The main finding</span>
+<span class="mini">Original emulator · fixed input amplitude</span>
 <p><b>The Verilog matched the software on all 2,036,631 reports in the SpikeInterface test.</b> When we added the same 60-count spikes to different backgrounds, the detector found almost all of them on the built-in emulator and roughly one in four on recordings without a pickup flag. The background matters even when the code is correct.</p>
+<p><b>Follow-up.</b> <a href="../emulator/">See the V2 emulator and matched signal-to-noise tests</a> to compare equal relative strengths across backgrounds.</p>
 </div>
 <p><a href="#realism">Why the background matters</a> · <a href="#mearec">Results on the public MEArec recording</a> · <a href="#decision">What would be good enough?</a></p>
 <h2 id="comparison">Same spikes, different backgrounds</h2>
@@ -105,7 +106,7 @@
 
 <h2 id="decision">When is the detector good enough?</h2>
 <p>Choose a minimum spike strength relative to local noise, the fraction of those spikes we need to recover, and how many extra reports the link can carry. Agree on those targets before looking at the final recordings. For example, even 0.1 false reports per channel per second adds about 410 reports per second across 4,096 channels.</p>
-<p>Keep the detector settings fixed and test new recording sessions, including quiet periods, sudden interference and overlapping spikes. Count misses at the detector and losses after packet delivery separately. Require exact agreement with the reference calculation on each test. A final decision still needs measured accuracy and link performance against the agreed limits.</p>
+<p>Keep the detector settings fixed and test new recording sessions, including quiet periods, sudden interference and overlapping spikes. Count misses at the detector and losses after packet delivery separately. Require exact agreement with the reference calculation on each test. The <a href="../emulator/#method">matched tests</a> compare signal strengths against local noise. The final decision still needs measured accuracy on new sessions and link performance against the agreed limits.</p>
 
 <h2 id="references">Which outside tools can we compare against?</h2>
 <ul class="references">

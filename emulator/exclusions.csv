@@ -1,0 +1,91 @@
+templates,background,target,scheduled,quality,clipping,prior_report,outside_snr_tolerance,eligible
+SpikeInterface,Original emulator,3,512,16,0,0,64,432
+SpikeInterface,Original emulator,4,512,16,0,0,27,469
+SpikeInterface,Original emulator,5,512,16,0,0,6,490
+SpikeInterface,Original emulator,6,512,16,0,0,0,496
+SpikeInterface,Original emulator,8,512,16,0,0,0,496
+SpikeInterface,V2 tone,3,512,16,1,0,0,495
+SpikeInterface,V2 tone,4,512,16,0,0,0,496
+SpikeInterface,V2 tone,5,512,16,1,2,0,493
+SpikeInterface,V2 tone,6,512,16,3,0,0,493
+SpikeInterface,V2 tone,8,512,16,4,0,0,492
+SpikeInterface,Unflagged recording A,3,512,16,0,0,8,488
+SpikeInterface,Unflagged recording A,4,512,16,0,0,2,494
+SpikeInterface,Unflagged recording A,5,512,16,0,1,0,495
+SpikeInterface,Unflagged recording A,6,512,16,0,0,0,496
+SpikeInterface,Unflagged recording A,8,512,16,0,1,0,495
+SpikeInterface,Unflagged recording B,3,512,16,0,4,0,492
+SpikeInterface,Unflagged recording B,4,512,16,2,2,0,492
+SpikeInterface,Unflagged recording B,5,512,16,2,2,0,492
+SpikeInterface,Unflagged recording B,6,512,16,3,3,0,490
+SpikeInterface,Unflagged recording B,8,512,16,10,1,0,485
+SpikeInterface,V2 pickup,3,512,16,22,66,0,408
+SpikeInterface,V2 pickup,4,512,16,35,46,0,415
+SpikeInterface,V2 pickup,5,512,16,48,47,0,401
+SpikeInterface,V2 pickup,6,512,16,56,56,0,384
+SpikeInterface,V2 pickup,8,512,16,78,82,0,336
+SpikeInterface,Flagged recording A,3,512,16,0,109,23,364
+SpikeInterface,Flagged recording A,4,512,16,1,104,14,377
+SpikeInterface,Flagged recording A,5,512,16,4,97,5,390
+SpikeInterface,Flagged recording A,6,512,16,6,100,1,389
+SpikeInterface,Flagged recording A,8,512,16,26,112,1,357
+SpikeInterface,Flagged recording B,3,512,16,86,102,0,308
+SpikeInterface,Flagged recording B,4,512,16,137,83,0,276
+SpikeInterface,Flagged recording B,5,512,16,193,60,0,243
+SpikeInterface,Flagged recording B,6,512,16,251,61,0,184
+SpikeInterface,Flagged recording B,8,512,16,322,44,0,130
+SpikeInterface,White noise,3,512,16,0,0,0,496
+SpikeInterface,White noise,4,512,16,0,0,0,496
+SpikeInterface,White noise,5,512,16,0,0,0,496
+SpikeInterface,White noise,6,512,16,0,0,0,496
+SpikeInterface,White noise,8,512,16,0,0,0,496
+SpikeInterface,MEArec background,3,128,4,0,1,0,123
+SpikeInterface,MEArec background,4,128,4,0,3,0,121
+SpikeInterface,MEArec background,5,128,4,0,0,0,124
+SpikeInterface,MEArec background,6,128,4,0,0,0,124
+SpikeInterface,MEArec background,8,128,4,0,0,0,124
+MEArec,Original emulator,3,512,16,0,0,36,460
+MEArec,Original emulator,4,512,16,0,0,24,472
+MEArec,Original emulator,5,512,16,0,0,11,485
+MEArec,Original emulator,6,512,16,0,0,1,495
+MEArec,Original emulator,8,512,16,0,0,0,496
+MEArec,V2 tone,3,512,16,2,0,6,488
+MEArec,V2 tone,4,512,16,1,0,0,495
+MEArec,V2 tone,5,512,16,5,2,0,489
+MEArec,V2 tone,6,512,16,4,0,1,491
+MEArec,V2 tone,8,512,16,11,0,0,485
+MEArec,Unflagged recording A,3,512,16,0,0,9,487
+MEArec,Unflagged recording A,4,512,16,0,0,8,488
+MEArec,Unflagged recording A,5,512,16,0,1,6,489
+MEArec,Unflagged recording A,6,512,16,0,0,2,494
+MEArec,Unflagged recording A,8,512,16,0,1,2,493
+MEArec,Unflagged recording B,3,512,16,1,3,7,485
+MEArec,Unflagged recording B,4,512,16,2,2,9,483
+MEArec,Unflagged recording B,5,512,16,4,1,8,483
+MEArec,Unflagged recording B,6,512,16,7,3,1,485
+MEArec,Unflagged recording B,8,512,16,15,0,1,480
+MEArec,V2 pickup,3,512,16,50,59,0,387
+MEArec,V2 pickup,4,512,16,74,39,0,383
+MEArec,V2 pickup,5,512,16,100,41,0,355
+MEArec,V2 pickup,6,512,16,105,49,0,342
+MEArec,V2 pickup,8,512,16,133,68,0,295
+MEArec,Flagged recording A,3,512,16,1,108,10,377
+MEArec,Flagged recording A,4,512,16,7,101,12,376
+MEArec,Flagged recording A,5,512,16,14,93,3,386
+MEArec,Flagged recording A,6,512,16,27,95,0,374
+MEArec,Flagged recording A,8,512,16,50,105,0,341
+MEArec,Flagged recording B,3,512,16,168,78,0,250
+MEArec,Flagged recording B,4,512,16,253,53,0,190
+MEArec,Flagged recording B,5,512,16,325,27,0,144
+MEArec,Flagged recording B,6,512,16,367,29,0,100
+MEArec,Flagged recording B,8,512,16,449,9,0,38
+MEArec,White noise,3,512,16,0,0,1,495
+MEArec,White noise,4,512,16,0,0,4,492
+MEArec,White noise,5,512,16,0,0,0,496
+MEArec,White noise,6,512,16,0,0,0,496
+MEArec,White noise,8,512,16,0,0,0,496
+MEArec,MEArec background,3,128,4,0,1,2,121
+MEArec,MEArec background,4,128,4,0,3,0,121
+MEArec,MEArec background,5,128,4,0,0,0,124
+MEArec,MEArec background,6,128,4,0,0,0,124
+MEArec,MEArec background,8,128,4,0,0,0,124
