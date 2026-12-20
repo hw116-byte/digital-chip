@@ -14,8 +14,13 @@ h1,h2,h3,p{margin:0}h1,h2{letter-spacing:-.036em;line-height:1.14}h1{font-size:c
 @media(max-width:850px){.steps span{display:none}.tour{grid-template-columns:1.4fr 1fr}.map{padding:18px 15px}.tag{font-size:12px}}
 @media(max-width:720px){header{font-size:12px}nav{gap:12px}.tour{display:flex;flex-direction:column;gap:10px}.map{order:-1;display:grid;grid-template-columns:45% 1fr;gap:10px;align-items:center}.board{grid-row:1/3;grid-column:1;margin:0;width:100%;max-width:185px}.map .row{display:block;align-self:end}.map p{align-self:start;font-size:13px}.map .small{display:block;font-size:10px}.tag{font-size:10px;padding:0}.bank{gap:1px}.steps button{font-size:12px}.steps{gap:0;margin:14px 0 10px}.panel{gap:11px}.steptext,.intro{font-size:15px}.example{padding:14px}.word span{font-size:14px;padding:6px}.trace div{font-size:11px}.trace{gap:1px}h1{margin-top:20px}.tiles{gap:2px}.foot button{padding:10px 11px}.areaKey{display:grid}.map .row b{font-size:14px}.map .row{line-height:1.3}header b{max-width:115px}header span{display:block}}
 @media(max-width:410px){.steps button{font-size:11px}.map{padding:12px}.tag{font-size:9px}.foot button{font-size:14px}.panel{padding:16px}}
+html{scroll-padding-top:12px}header nav{flex-wrap:wrap;row-gap:5px}header b{flex-shrink:0}
+h3+p,.size p+p,.notes details p+p{margin-top:8px}.size p,.notes p{max-width:82ch}.size p.subtle,.subtle{font-size:14px;margin:10px 0 16px}.parts,.links4,.buildgrid{display:grid;gap:18px;margin:22px 0}.parts{grid-template-columns:repeat(3,1fr)}.parts article{border-top:2px solid #80b5b1;padding-top:12px}.parts p,.inset p{font-size:15px}.inset,.links4 div,.bus,.check{background:#eff5f3;padding:16px 20px;border-radius:10px}.calc select{margin:12px 0 0 12px}.calc details{margin-top:20px}.losses{display:grid;gap:10px;margin-top:16px}.losses div{display:grid;grid-template-columns:110px 1fr 80px;align-items:center;gap:14px;font-variant-numeric:tabular-nums;font-size:14px}.losses b{text-align:right}.losses span{background:#eef1f0;border-radius:3px;overflow:hidden}.losses i{display:block;background:#bb582c;height:15px}
+.links4{grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:0}.links4 div{padding:13px 0 9px;text-align:center;font-size:13px}.links4 b{display:block;color:var(--teal);font-size:16px}.links4 div:after{display:block;content:'↓';font-size:20px}.bus{text-align:center;background:#133749;color:#c7dbde;margin:6px 0 25px;font-size:14px}.bus strong{color:white;font-size:17px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;margin:10px 0 16px;max-width:740px}th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);font-size:15px}td:first-child,th:first-child{text-align:left}tr>*:last-child{background:#eff6f5;color:#035953;font-weight:600}
+.buildgrid{grid-template-columns:245px 1fr;margin-bottom:0}.buildgrid button{text-align:left}#stages button{display:block;width:100%;font-size:14px;text-align:left;border-radius:6px;padding:10px}#stages span{font-variant-numeric:tabular-nums;display:inline-block;width:29px;color:#436c75}#stages [aria-current]{background:#dfefea;font-weight:650}#buildcard{border-left:1px solid var(--line);padding:12px 0 0 26px;min-width:0}#buildtext h3{font-size:24px;line-height:1.2;margin:10px 0}#buildtext .check{margin-top:18px;font-size:15px}#buildtext img{max-height:460px;object-fit:contain;background:#122f40;border-radius:8px}.foot button{font-size:15px}.map{align-self:stretch}.tag[disabled]{cursor:default}
+@media(max-width:720px){header b{max-width:95px}header nav{justify-content:end;column-gap:11px}.parts,.buildgrid{display:block}.parts article{margin-top:13px}.links4{grid-template-columns:1fr 1fr}td,th{padding:5px 4px;font-size:13px}#stages{display:flex;overflow-x:auto;gap:5px;padding:6px 0;scrollbar-width:thin}#stages button{white-space:nowrap;width:auto}#buildcard{border:0;padding:12px 0 0}.losses div{grid-template-columns:88px 1fr 62px;gap:5px;font-size:13px}.map .small{letter-spacing:.04em}}
 </style>
-<header><b><span>NR22</span> Digital chip</b><nav><a href="#tour">Trace a spike</a><a href="#size">Size</a><a href="#build">Build</a></nav></header>
+<header><b><span>NR22</span> Digital chip</b><nav><a href="#tour">Spike</a><a href="#size">Memory</a><a href="#pads">4K pads</a><a href="#build">Make the chip</a></nav></header>
 <main>
 <h1>How does a chip find a spike?</h1>
 <p class="intro">Four recording chips measure tiny voltage changes on 4,096 channels. The digital chip looks for brief dips and reports <strong>which channel, when and how deep</strong>. Follow one simulated pulse through its RTL, the code that describes what the circuits do on each clock tick.</p>
@@ -27,27 +32,56 @@ h1,h2,h3,p{margin:0}h1,h2{letter-spacing:-.036em;line-height:1.14}h1{font-size:c
 <div class="foot"><button id="prev">← Back</button><button class="primary" id="next"></button></div>
 </section>
 <aside class="map">
-<div class="row"><b>2 × 4 mm</b><span class="small">Digital die · schematic</span></div>
-<div class="board"><div class="die" id="die" aria-label="40 memory blocks in four columns, with 69 pad positions"></div></div>
+<div class="row"><b>2 × 4 mm</b><span class="small">4K pad trial · diagram</span></div>
+<div class="board"><div class="die" id="die" aria-label="40 memory blocks in four columns, with 104 proposed pad positions"></div></div>
 <p id="caption"></p>
 </aside>
 </div>
 <section class="size" id="size">
-<div class="eyebrow">The floorplan</div>
-<h2>Why does memory take so much space?</h2>
-<p>Each of the four detectors handles 1,024 channels in turn. It needs a separate history for each channel. The sorter remembers recent events and the queue holds packets until the receiver is ready.</p>
+<div class="eyebrow">The 2 × 4 mm digital die</div>
+<h2>Small logic, a lot to remember</h2>
+<p>RTL describes both calculation and storage. The arithmetic and control cells alone take about <strong>0.0325 mm²</strong> before routing. A few lines of RTL also describe <strong>2,293,760 stored bits</strong>. Building those bits from ordinary circuits takes much more room.</p>
 <div class="bars" aria-hidden="true"><i style="width:65.5%"></i><i style="width:9.1%"></i><i style="width:25.4%"></i></div>
-<div class="areaKey"><span><b>5.24 mm²</b> · 40 memory blocks</span><span><b>0.73 mm²</b> · logic, wiring and gaps</span><span><b>2.03 mm²</b> · outer border</span></div>
-<div class="calc"><label for="sizeChoice"><strong>Try a different queue</strong></label><select id="sizeChoice"><option value="64">64 KiB</option><option selected value="128">128 KiB · built in layout</option><option value="256">256 KiB</option><option value="1024">1 MiB</option></select><p id="result" aria-live="polite"></p></div>
+<div class="areaKey"><span><b>5.24 mm²</b> · memory</span><span><b>0.73 mm²</b> · logic, wiring and gaps</span><span><b>2.03 mm²</b> · outer border</span></div>
+<p class="subtle">The 0.0325 mm² of cells is inside the 0.73 mm² allocation. The other figures are rounded floorplan areas.</p>
+<div class="parts">
+<article><h3>48 KiB · detect</h3><p>Remember the baseline, noise and peak for every channel. Each channel uses 12 bytes. Reusing four detectors saves logic but still requires 4,096 separate histories.</p></article>
+<article><h3>104 KiB · sort</h3><p>Save a 13-bit entry for each channel in 16 recent windows. Fewer windows could save space if late events still arrive in time. That needs a new test.</p></article>
+<article><h3>128 KiB · wait</h3><p>Hold 512 packets while the output is busy. This size is a design choice. The right capacity depends on traffic and how long transmission can pause.</p></article>
+</div>
+<div class="inset"><h3>What would an SRAM compiler change?</h3>
+<p>Today each stored bit uses a latch made from standard circuit cells. SRAM stands for static random-access memory. An SRAM compiler generates a dense memory block for a particular manufacturing process. We would specify the number of words, bits per word and how many reads and writes must happen together.</p>
+<p>For example, one queue block needs 8,192 words of eight bits, with simultaneous read and write access. A compatible memory could hold the same data in less area. We need its actual dimensions and timing, then another layout, to say how much. The pads could still set the chip size.</p></div>
+<div class="calc"><h3>How small can the queue be?</h3>
+<p>Try a capacity and compare lost reports in a deliberately busy four-chip RTL replay. The input repeats the same excerpt across eight groups of 512 channels. The output model accepts up to 4.883 million bytes per second.</p>
+<label for="sizeChoice">Queue</label><select id="sizeChoice"><option value="64">64 KiB</option><option selected value="128">128 KiB · layout</option><option value="256">256 KiB</option><option value="512">512 KiB</option><option value="1024">1 MiB</option></select>
+<p id="result" aria-live="polite"></p>
+<div class="losses" id="losses" aria-live="polite"></div>
+<p class="subtle">Lost reports out of 248,416 offered before the input stopped. Each bar represents the fraction lost. These are simulated detector reports, not confirmed biological spikes.</p>
+<p><strong>Takeaway.</strong> Among these capacities, 512 KiB was the smallest to avoid loss in this busy example with no pause. With a 50 or 100 ms pause, only 1 MiB cleared the replay without loss. That much latch memory would exceed this floorplan.</p><details><summary>What if the channels carry different signals?</summary><p>With a mixture of six recordings and a 128 KiB queue, all 167,725 reports passed without a pause. A 50 ms pause lost 105,467. Once the packet queue fills, the sorter can run out of space. A larger queue buys time, but continuous overload requires a faster link or less data.</p><p>The replay used the four-stream RTL with behavioral memories. It isolates capacity from physical timing. A real radio can introduce extra delays.</p></details></div>
+</section>
+<section class="notes" id="pads">
+<div class="eyebrow">Four recording chips → one digital chip</div><h2>Which pads are ours?</h2>
+<p>A pad is a metal landing site for a thin bond wire. Every recording chip needs its own data paths. Shared power and configuration lines do not carry the samples.</p>
+<div class="links4" aria-label="Four recording chips each send eight data signals and two clocks">
+<div><b>Chip 1</b>1,024 channels</div><div><b>Chip 2</b>1,024 channels</div><div><b>Chip 3</b>1,024 channels</div><div><b>Chip 4</b>1,024 channels</div>
+</div>
+<div class="bus"><strong>4 × (8 data lines + 2 forwarded clocks) = 40 inputs</strong><br>Each clock tells the receiver when to sample its group of four wires.</div>
+<h3>Digital die · two separate builds</h3>
+<div class="scroll"><table><thead><tr><th>Connection</th><th>Earlier build</th><th>4K trial</th></tr></thead><tbody>
+<tr><td>Inputs</td><td>21</td><td>51</td></tr><tr><td>Outputs</td><td>13</td><td>12</td></tr><tr><td>Reserved two-way sites</td><td>4</td><td>4</td></tr><tr><td>Power</td><td>13</td><td>13</td></tr><tr><td>Ground</td><td>18</td><td>24</td></tr><tr><th>Total</th><th>69</th><th>104</th></tr></tbody></table></div>
+<p>The earlier ring had 28 wired pads and room for one recording interface. The 4K trial adds 30 inputs and six ground positions. It removes one enable output because the proposed configuration chain controls that function. The four two-way sites still need working input and output drivers.</p>
+<p><strong>Placement only.</strong> The 104 outlines fit without overlap. There are 36 on each long edge and 16 on each short edge. Two recording chips feed each long edge through board traces. This uses both sides, so the original one-edge bond arrangement remains unresolved. The 104 sites passed the placement check. Receiver circuits, pad wiring, bond-wire clearance and electrical checks are still open.</p>
+<details><summary>How does this compare with the recording-chip plan?</summary><p>The current recording-die draft has 62 pads per chip. The 2 × 2 tiling proposal has 68 per chip, including eight northern test pads. Neither figure counts the digital die. Analog references and supplies on the recording chips do not each need a corresponding digital pad.</p>
+<p>The tile proposal keeps all 40 data and forwarded-clock signals separate. Our trial assumes one shared configuration chain, a shared clock source with board distribution and six additional ground positions. The count can change with the package design. The trial uses a 104 µm pad pitch on the digital chip, while the tile proposal uses 132 µm on each recording chip. Board routing is needed to bridge the difference.</p>
+</details>
 </section>
 <section class="notes" id="build">
-<div class="eyebrow">From RTL to layout</div>
-<h2>How far has this chip been built?</h2>
-<p><strong>The core has been simulated and routed.</strong> The drawing shows a design in software. A working device still needs the recording links, radio interface, pad connections and final electrical and manufacturing checks.</p>
-
-<details><summary>What did the simulation check?</summary><p>A test program fed the four streams a single artificial pulse among zeros. It checked the output against a known 252-byte packet, including pauses. That tests this example. Measuring how often the detector misses real spikes or flags noise takes separate recording tests.</p></details>
-<details><summary>How does RTL become a physical chip?</summary><p><strong>Synthesis</strong> chooses small circuits to implement the RTL. <strong>Placement</strong> puts those circuits around the memory blocks. <strong>Routing</strong> connects them with wires.</p><p>Engineers compare the resulting connections with the intended circuit, check that signals arrive on time, then check the shapes against manufacturing rules. The pad check treated each pad as a box, so it could not verify the circuits inside.</p></details>
-<details><summary>What are the gold squares?</summary><p>These are pads where thin wires can connect the chip to the outside world. In this trial, 28 of 69 pads connect to core power, ground, clock or reset. The pad plan covers one recording link. Connecting all four still needs a revised plan.</p></details>
+<div class="eyebrow">Making the chip</div><h2>From an idea to a working device</h2>
+<p>The seven steps above follow data through a running circuit. These steps follow the engineering work required to build one. Choose any step to see what it does and what to check.</p>
+<div class="buildgrid"><div id="stages" aria-label="Fabrication steps"></div><div id="buildcard">
+<div id="buildtext" aria-live="polite"></div>
+<div class="foot"><button id="backStep">← Back</button><button class="primary" id="goStep">Next step →</button></div></div></div>
 </section>
 <footer>NR22 · December 2026 design trial &nbsp; · &nbsp; <a href="../">Project overview</a></footer>
 </main>
@@ -55,8 +89,8 @@ h1,h2,h3,p{margin:0}h1,h2{letter-spacing:-.036em;line-height:1.14}h1{font-size:c
 const $=s=>document.querySelector(s)
 const board=$('.board'),die=$('#die')
 function pad(x,y){die.insertAdjacentHTML('beforeend','<i class="pad" style="left:'+ (x-1.9)+'%;bottom:'+(y-.95)+'%"></i>')}
-for(let k=0;k<31;k++){pad(95,4.25+k*3.05);if(k<25)pad(5,4.25+k*3.05)}
-for(let k=0;k<13;k++)pad(13.4+6.1*k,97.5)
+for(let k=0;k<36;k++){pad(95,4.5+k*2.6);pad(5,4.5+k*2.6)}
+for(let k=0;k<16;k++){pad(11+5.2*k,97.5);pad(11+5.2*k,2.5)}
 function bank(id,b,h,n){die.insertAdjacentHTML('beforeend','<div class="bank" data-id="'+id+'" style="bottom:'+b+'%;height:'+h+'%">'+'<i></i>'.repeat(n)+'</div>')}
 bank(1,4.63,10.18,4);bank(2,15.32,3.8,4);bank(3,19.5,4,1);die.lastChild.style.gridTemplateColumns='1fr'
 for(let j=0;j<4;j++){bank(4,24+8.136*j,7.62,4);bank(5,56.54+9.864*j,9.35,4)}
@@ -66,7 +100,7 @@ const tiles='<div class="tiles" aria-label="64 channels. Channel 300 is the only
 const trace='<div class="trace">'+[-504,-220,-81,-13,20,34,40,41].map((v,i)=>'<div><small>'+(4100+i)+'</small><section style="margin-top:8px"><i style="height:'+Math.abs(v)/8+'px;transform:translateY('+(v>0?'-100%':'0')+')"></i></section>'+v+'</div>').join('')+'</div>'
 const words=(values,lit)=>'<div class="word">'+values.split(' ').map((s,i)=>'<span class="'+(lit.includes(i)?'pulse':'')+'">'+s+'</span>').join('')+'</div>'
 const steps=[
-['Input','Read one channel','A channel carries the signal from one recording site. A sample is a number measuring its voltage at one instant. Every 32 microseconds, each recording chip scans all 1,024 of its channels.','Recording chip 0 · Scan 4100','<div class="metric">Channel 300 &nbsp;→&nbsp; −1024</div>'+tiles,'Each square represents one of channels 256–319. Only the orange one has a pulse. Its value is in digital units, with four units per converter count.','Gold squares mark pads for thin wires. This test feeds numbers directly into the core, before the physical links are finished.',[], 'The test supplies a channel number, scan number and signed sample. A valid flag tells the circuit when to read them. Four streams run in parallel.'],
+['Input','Read one channel','A channel carries the signal from one recording site. A sample is a number measuring its voltage at one instant. Every 32 microseconds, each recording chip scans all 1,024 of its channels.','Recording chip 0 · Scan 4100','<div class="metric">Channel 300 &nbsp;→&nbsp; −1024</div>'+tiles,'Each square represents one of channels 256–319. Only the orange one has a pulse. Its value is in digital units, with four units per converter count.','The 104 gold squares mark proposed pads. The test feeds samples directly into the core while the physical links are unfinished.',[], 'The test supplies a channel number, scan number and signed sample. A valid flag tells the circuit when to read them. Four streams run in parallel.'],
 ['Clean','Remove the shared signal','Signals picked up by many channels at once can hide a spike. The circuit finds the average of 64 samples taken together, then subtracts that average from each one.','One pulse and 63 zeros',tiles+'<div class="formula">Group average = −1024 ÷ 64 = −16</div><div class="metric">−1024 − (−16) = −1008</div>','The other 63 samples become +16. The orange square marks channel 300. This shift happens because the pulse itself contributes to the average.','The logic holds one group while it subtracts the average from the previous group. Orange marks the logic region schematically.',[3],'The circuit adds 64 signed values. Once the group is complete, it shifts the total right by six bits to divide by 64. Two alternating storage areas let it read and write at the same time.'],
 ['Detect','Find the deepest dip','The detector smooths the sample and compares it with the channel’s usual noise. A large negative dip starts an eight-scan search. The circuit keeps the lowest value and its scan number.','Channel 300 · filtered samples by scan',trace,'With a quiet history, smoothing halves −1008 to <b>−504</b>. Scan 4100 wins. Waiting for the next seven scans helps keep one dip from becoming several events.','Filters hold each channel’s recent history. Peak memory remembers the deepest value and how long ago it occurred.',[1,2],'For this pulse the previous filtered value and baseline were both zero, so the first result is (−1008 + 0) ÷ 2. The detector tracks a slow baseline and a noise estimate for each channel. It starts a search when the negative signal exceeds about 6.7 times that noise. A waiting period prevents a second detection until 30 scans after the peak.'],
 ['Time','Give the spike a time','Each event needs the time of the peak, even though the search finishes later. The chip groups times into 100-microsecond windows called bins.','Scan 4100 · channel 300',words('0 2 4 6 8 10 12 …',[4])+'<div class="formula">4100 × 32 µs + 8 µs = 131,208 µs</div><div class="metric">Bin 1312 &nbsp;·&nbsp; Depth −126</div>','The row shows group times in microseconds. Channel 300 is in the fifth group of 64, sampled 8 µs into the scan. The chip also converts −504 to converter counts by dividing by four.','Four timestamp circuits work in parallel, one per recording chip. The orange band represents logic, including these circuits.',[3],'Each group advances the time by two microseconds. This example uses stream zero, which has no extra time offset. Dividing the time by 100 µs and dropping the fraction gives bin 1312. The depth is rounded and limited to a signed 12-bit value.'],
@@ -76,13 +110,13 @@ const steps=[
 ]
 let pos=0
 steps.forEach((s,i)=>{let b=document.createElement('button');b.innerHTML='<span>0'+(i+1)+'</span>'+s[0];b.onclick=()=>show(i);$('#tour').append(b)})
-// PRIVATE_CODE
+
 function show(i,initial=false){
  pos=i
  const [name,title,body,label,graphic,note,caption,ids,extra]=steps[i]
  $('#count').textContent='Step '+(i+1)+' of 7 · '+name
  $('#lesson').innerHTML='<h2>'+title+'</h2><p class="steptext">'+body+'</p><div class="example"><div class="small">'+label+'</div>'+graphic+'<p>'+note+'</p></div><details style="margin-top:16px"><summary>How the RTL does it</summary><p>'+extra+'</p></details>'
- // PRIVATE_EXAMPLE
+
  if(!initial && ($('#tour').getBoundingClientRect().top<0 || innerWidth<=720))$('#tour').scrollIntoView({block:'start'})
  $('#caption').textContent=caption
  document.querySelectorAll('[data-id]').forEach(e=>e.classList.toggle('lit',ids.includes(+e.dataset.id)))
@@ -91,11 +125,39 @@ function show(i,initial=false){
 }
 document.querySelectorAll('.tag').forEach(b=>b.onclick=()=>show([0,2,2,3,4,6][b.dataset.id]))
 $('#prev').onclick=()=>show(Math.max(0,pos-1));$('#next').onclick=()=>show((pos+1)%7)
-document.addEventListener('keydown',e=>{if(e.target.closest('select,details')||e.metaKey||e.altKey||e.ctrlKey)return
+document.addEventListener('keydown',e=>{if(e.target.closest('select,details,#build,#size')||e.metaKey||e.altKey||e.ctrlKey)return
 if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(Math.min(6,Math.max(0,pos+(e.key==='ArrowRight'?1:-1))))}})
 show(0,true)
-function size(){const n=+$('#sizeChoice').value/8,a=2.845+n*.1495,d=5.97-a
-$('#result').textContent=n+' queue blocks give '+n*32+' packet slots. '+(d<0?'Memory alone would exceed the core by '+(-d).toFixed(2)+' mm².':'Memory leaves about '+d.toFixed(2)+' mm² inside the core for logic, wiring and gaps.')+(n===16?' This is the routed trial.':' This estimate assumes identical blocks. Changing capacity requires a new layout.')}
+const losses={"64": [78270, 219016, 219016], "128": [60135, 201048, 201048], "256": [24598, 124757, 167400], "512": [0, 20281, 104476], "1024": [0, 0, 0]}
+const format=n=>n.toLocaleString('en-US')
+function size(){
+ const k=+$('#sizeChoice').value, n=k/8, a=2.845+n*.1495,d=5.97-a
+ $('#result').textContent=format(n*32)+' packet slots. '+(d<0?'With the same latch blocks, memory alone would exceed the core by '+(-d).toFixed(2)+' mm².':'About '+d.toFixed(2)+' mm² remains for logic and wiring.')+(k===128?' This is the routed core.':' Only the 128 KiB version has been routed.')
+ $('#losses').innerHTML=losses[k].map((v,i)=>'<div><label>'+['No pause','50 ms pause','100 ms pause'][i]+'</label><span><i style="width:'+v*100/248416+'%"></i></span><b>'+format(v)+'</b></div>').join('')
+}
 $('#sizeChoice').onchange=size;size()
+const builds=[["Specify the signals", "Before layout", "Decide what arrives at the chip and what must leave.", "Four recording chips each send eight data lines and two clocks. The digital core expects four streams of numbered samples. We still need receivers to convert the wire signals to those streams.", "Check the channel order, clock alignment and what happens when a stream stops."], ["Write the RTL", "Core written", "RTL describes what each circuit remembers and how the values change on a clock tick.", "One detector per stream reuses its arithmetic on 1,024 channels. It saves 72 bits of filter history and 24 bits of peak history per channel.", "Check whether the circuit can read and update a channel before the next sample arrives."], ["Simulate a known input", "Core test passed", "A test program sends samples to the RTL and compares the result with an expected packet.", "A pulse on channel 300 became an event in time bin 1312. All 252 bytes matched, even with 84 pauses. The separate queue replay tested sustained traffic.", "One pulse checks the arithmetic. Bursts test the queue. Real recordings are needed to measure missed spikes."], ["Synthesize the logic", "Core mapped", "Synthesis converts RTL operations into a list of connected cells such as adders, registers and gates.", "The non-memory logic occupied about 0.0325 mm² of cell area before routing. At this stage each large memory appeared as a single block with an estimated area.", "Check for missing memories, unexpected registers and paths with no timing requirement."], ["Build the memories", "Four block types", "A memory needs storage, a way to select a word, and wires to read and write it. Here each bit uses a latch, a circuit that retains a value.", "We built four reusable layouts for filters, peak search, event sorting and packet storage. A 40,000-cycle comparison found no mismatches against the reference memories.", "Check a read immediately after a write. Verify each block’s connections and manufacturing rules separately."], ["Plan the floorplan", "2 × 4 mm trial", "Choose a die outline, reserve the border for pads and arrange the big memories first.", "The 40 blocks take up about 88% of the inner area. Most arithmetic and control logic fits in the spaces between blocks.", "Check room for wires to reach every block. Equal areas can have very different shapes."], ["Distribute power", "Core grid built", "Lay down wide conductors so every block can reach power and ground.", "The power grid crosses the core. In the older pad experiment, straps connected 18 ground pads and eight core supply pads to the rings.", "A connected grid still needs checks for excessive voltage drop and current density."], ["Place the logic", "Core placed", "Position the small gates in rows close to the memories and other circuits they use.", "Placement fills the narrow channels between the fixed blocks. A low percentage in these channels says little about total die usage.", "Look for overlapping cells, hard-to-reach pins and crowded wire crossings."], ["Distribute the clock", "Core clock built", "A clock tree carries each clock tick to many storage elements through a network of buffers.", "At 64 MHz the interval between ticks is 15.625 nanoseconds. Different branches can take different times to reach their destinations.", "Check both setup and hold. Data must arrive soon enough and stay stable long enough at each receiving register."], ["Route the connections", "Core routed", "The routing tool chooses paths on metal layers and places connections between layers.", "The core has a routed layout. The additional receiver circuits for the four recording chips are still missing.", "Recheck timing with wire delays. Check gaps, shorts and broken wires after every repair."], ["Place the pads", "4K placement trial", "Pads are metal landing sites for the wires that connect the die to the package.", "The new 104-position experiment gives every recording chip eight data inputs and two clocks. These are placed outlines. The earlier 69-pad build has partial wiring.", "Check pad spacing, wire access, protection against static electricity, voltage levels and every connection to the core."], ["Verify the physical design", "Open checks", "LVS compares the layout’s connections with the intended circuit. DRC checks the shapes against manufacturing rules.", "The earlier 69-pad version passed the connection comparison with pad internals excluded. Manufacturing checks and slow signal transitions remain open. Those checks do not transfer to the 104-pad trial.", "Repeat connectivity, manufacturing, timing and power checks on the complete design, including the actual pad circuits."], ["Fabricate and test", "Future work", "After sign-off, the foundry makes the silicon. A packaging team bonds the pads to a board, then engineers bring up the chip.", "The design is still in software. The diagram represents the pad placement and memory organization.", "First check supplies, reset and clock. Inject a known event, then compare all four inputs against the expected packets under sustained load."]]
+let cur=0
+builds.forEach((row,i)=>{let b=document.createElement('button');b.innerHTML='<span>'+String(i+1).padStart(2,'0')+'</span>'+row[0];b.onclick=()=>selectStage(i);$('#stages').append(b)})
+function selectStage(i,initial=false){
+ cur=i
+ const [title,state,role,example,test,image,legend]=builds[i]
+ Array.from($('#stages').children).forEach((b,k)=>{if(k===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')})
+ let figure=''
+
+ $('#buildtext').innerHTML='<div class="eyebrow">'+(i+1)+' / '+builds.length+' · '+state+'</div><h3>'+title+'</h3><p>'+role+'</p><p>'+example+'</p>'+figure+'<p class="check"><strong>What to check</strong><br>'+test+'</p>'
+ $('#backStep').disabled=i===0
+ $('#goStep').textContent=i===builds.length-1?'Start again ↺':'Next step →'
+ if(!initial){
+   const list=$('#stages'),active=list.children[i]
+   if(list.scrollWidth>list.clientWidth)list.scrollLeft+=active.getBoundingClientRect().left-list.getBoundingClientRect().left
+   if($('#buildcard').getBoundingClientRect().top<0)list.scrollIntoView({block:'start'})
+   history.replaceState(null,'','#build-'+(i+1))
+ }
+}
+$('#backStep').onclick=()=>selectStage(Math.max(0,cur-1));$('#goStep').onclick=()=>selectStage((cur+1)%builds.length)
+const num=Number(location.hash.split('#build-')[1])
+selectStage(num>=1&&num<=builds.length?num-1:0,true)
+if(num)requestAnimationFrame(()=>$('#build').scrollIntoView())
 </script>
 </html>

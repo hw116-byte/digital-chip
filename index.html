@@ -17,7 +17,7 @@
 <ul>
 <li><b>What it does.</b> The design reads 4,096 channels, detects candidate spikes and packs their times and amplitudes for transmission.</li>
 <li><b>Where it stands.</b> An FPGA self-test with internally generated input matched the simulation counters and signature twice. A live recording chip, the radio and the physical chip layout still need testing.</li>
-<li><b>Current footprint.</b> The <a href="layout/">2 × 4 mm routed trial</a> uses a 128 KiB queue. Its 40 memory blocks occupy about 88% of the core. Pad wiring and physical checks remain open.</li>
+<li><b>Current footprint.</b> The <a href="layout/">2 × 4 mm routed trial</a> uses a 128 KiB queue. Its 40 memory blocks occupy about 88% of the core. The <a href="layout/#pads">4K placement trial</a> reserves 104 pads. Wiring and physical checks remain open.</li>
 <li><b>Latest test.</b> The new emulator recreates shared interference more closely. At the same signal-to-noise ratio, background pattern still changes which spikes the detector finds. <a href="emulator/">Compare V1, V2 and four recordings →</a></li>
 </ul></div>
 
@@ -123,7 +123,7 @@
 <li>A test with a live recording chip and an independent input counter.</li>
 <li>Real spike accuracy. Only deliberately added spikes have known times so far.</li>
 <li>The radio link, power delivery and buffering during radio stalls.</li>
-<li>Complete the four-chip interface, pad wiring and physical checks.</li>
+<li>Complete the four-chip interface, pad wiring and physical checks. <a href="layout/#build">Follow the 13 build steps →</a></li>
 </ul>
 
 <footer>Working notes. Numbers are from simulations, a test board and replays of earlier recordings, as stated on each card. Lab-internal files, recording names and the factory's design kit are not shown here.</footer>
