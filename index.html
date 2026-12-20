@@ -8,16 +8,16 @@
 </head>
 <body>
 <div class="bar"><a class="brand" href="./">NR22 digital chip</a>
-<nav aria-label="Main"><a class="here" aria-current="page" href="./">Overview</a><a href="verification/">Verification</a><a href="emulator/">Emulator V2</a><a href="chip-size/">Chip size</a><a href="flow/">Verilog to layout</a></nav></div>
+<nav aria-label="Main"><a class="here" aria-current="page" href="./">Overview</a><a href="verification/">Verification</a><a href="emulator/">Emulator V2</a><a href="chip-size/">Chip size</a><a href="flow/">Verilog to layout</a><a href="layout/">2 × 4 mm trial</a></nav></div>
 <main>
 <h1>NR22 digital chip</h1>
-<p class="subtitle">V3 · 17 Dec 2026 · working notes on a digital chip that finds spikes in the data of four neural recording chips and packs them for a radio.</p>
+<p class="subtitle">V4 · 20 Dec 2026 · working notes on a digital chip that finds spikes in the data of four neural recording chips and packs them for a radio.</p>
 
 <div class="box"><span class="mini">In short</span>
 <ul>
 <li><b>What it does.</b> The design reads 4,096 channels, detects candidate spikes and packs their times and amplitudes for transmission.</li>
 <li><b>Where it stands.</b> An FPGA self-test with internally generated input matched the simulation counters and signature twice. A live recording chip, the radio and the physical chip layout still need testing.</li>
-<li><b>Current answer on size.</b> The <a href="chip-size/">planning target is 3.0 × 3.0 mm</a> for a separate chip with 1 MiB of packet memory. The memory shapes and pad layout are still open.</li>
+<li><b>Current footprint.</b> The <a href="layout/">2 × 4 mm routed trial</a> uses a 128 KiB queue. Its 40 memory blocks occupy about 88% of the core. Pad wiring and physical checks remain open.</li>
 <li><b>Latest test.</b> The new emulator recreates shared interference more closely. At the same signal-to-noise ratio, background pattern still changes which spikes the detector finds. <a href="emulator/">Compare V1, V2 and four recordings →</a></li>
 </ul></div>
 
@@ -99,7 +99,7 @@
 
 <div class="card link"><div class="when">16 Dec · estimate</div><h3>How big is the chip?</h3>
 <p>Memory, logic and pad ring sized from what could be measured, with a low, middle and high value for the rest.</p>
-<div class="res"><b>Result.</b> Plan around 3.0 × 3.0 mm. The middle estimates with two pad rows are 2.7 mm per side for 1 MiB and 2.3 mm for 512 KiB.</div>
+<div class="res"><b>Result.</b> Early estimate of 3.0 × 3.0 mm. The middle estimates with two pad rows are 2.7 mm per side for 1 MiB and 2.3 mm for 512 KiB.</div>
 <a class="go" href="chip-size/">Open the size summary →</a></div>
 
 <div class="card link"><div class="when">17 Dec · verification</div><h3>Can we trust the emulator and the detector?</h3>
@@ -122,8 +122,8 @@
 <ul>
 <li>A test with a live recording chip and an independent input counter.</li>
 <li>Real spike accuracy. Only deliberately added spikes have known times so far.</li>
-<li>The radio link, power, and a run of the chip design tools on the real gate library.</li>
-<li>Generated memory blocks, a real layout, and the layout checks.</li>
+<li>The radio link, power delivery and buffering during radio stalls.</li>
+<li>Complete the four-chip interface, pad wiring and physical checks.</li>
 </ul>
 
 <footer>Working notes. Numbers are from simulations, a test board and replays of earlier recordings, as stated on each card. Lab-internal files, recording names and the factory's design kit are not shown here.</footer>

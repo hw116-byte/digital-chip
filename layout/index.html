@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2 × 4 mm trial · NR22 digital chip</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.plan{display:grid;grid-template-columns:minmax(180px,246px) 1fr;gap:5%;max-width:920px;align-items:center}
+.die{width:100%;aspect-ratio:1/2;background:#ebeeee;border:1px solid #81959b;position:relative}
+.inside{position:absolute;inset:4.5% 9%;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1.23fr) .6fr repeat(4,1fr) .5fr 1.34fr;gap:3px;background:white}
+.q{background:#175169}.s{background:#308984}.p{background:#ab6147}.f{background:#d79f49}
+.key{display:inline-block;width:12px;height:12px;margin-right:7px}
+.plan h3{margin-top:15px}.plan p{margin-top:2px}
+@media(max-width:680px){.plan{display:block}.die{width:190px;margin:auto}}
+</style></head>
+<body>
+<div class="bar"><a class="brand" href="../">NR22 digital chip</a>
+<nav aria-label="Main"><a href="../">Overview</a><a href="../verification/">Verification</a><a href="../emulator/">Emulator V2</a><a href="../chip-size/">Chip size</a><a href="../flow/">Verilog to layout</a><a class="here" aria-current="page" href="./">2 × 4 mm trial</a></nav></div>
+<main>
+<h1>What fits in 2 × 4 mm?</h1>
+<p class="subtitle">20 December 2026 · Digital die for 4,096 channels · Routed prototype with partial pad wiring</p>
+<div class="plan">
+<div class="die" role="img" aria-label="Conceptual area map. From bottom to top, four filters, four peak memories, sixteen sorter blocks and sixteen queue blocks inside a reserved border."><div class="inside">
+<span class="q"></span><span class="q"></span><span class="q"></span><span class="q"></span><span class="q"></span><span class="q"></span><span class="q"></span><span class="q"></span><span class="q"></span><span class="q"></span><span class="q"></span><span class="q"></span><span class="q"></span><span class="q"></span><span class="q"></span><span class="q"></span>
+<span></span><span></span><span></span><span></span>
+<span class="s"></span><span class="s"></span><span class="s"></span><span class="s"></span><span class="s"></span><span class="s"></span><span class="s"></span><span class="s"></span><span class="s"></span><span class="s"></span><span class="s"></span><span class="s"></span><span class="s"></span><span class="s"></span><span class="s"></span><span class="s"></span>
+<span class="p"></span><span class="p"></span><span class="p"></span><span class="p"></span>
+<span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span>
+</div></div>
+<div>
+<span class="mini">Read the diagram from the bottom up</span>
+<p>Four recording chips each supply 1,024 channels. The digital core processes four streams in parallel and combines the detected spikes into packets.</p>
+<h3><i class="key f"></i>Filter memory · 36 KiB</h3>
+<p>Four blocks remember each channel’s baseline, smoothed signal and noise level between samples.</p>
+<h3><i class="key p"></i>Peak memory · 12 KiB</h3>
+<p>Four blocks track the strongest point of a possible spike. Each stream’s timestamp circuit converts the scan and channel position into a shared time bin.</p>
+<h3><i class="key s"></i>Event sorter · 104 KiB</h3>
+<p>Sixteen blocks hold events while the four streams catch up with one another. The packet builder reads them in time order.</p>
+<h3><i class="key q"></i>Packet queue · 128 KiB</h3>
+<p>Sixteen blocks provide 512 packet slots. If transmission pauses and all slots fill, new data can be lost.</p>
+</div></div>
+<p class="muted">Conceptual floorplan. White gaps represent room for logic and wiring. The gray border reserves space for pads and the die edge. Individual pads and wires are omitted.</p>
+<h2>How RTL changes the footprint</h2>
+<p>The floorplan fixes the outline at 8 mm². Inside the border, the core has about 5.97 mm². Its 40 latch-based memory blocks occupy 5.24 mm², leaving about 0.73 mm² for logic, spacing and routing.</p>
+<div class="box"><span class="mini">Try changing the packet queue</span>
+<label for="size">Queue capacity </label><select id="size"><option value="64">64 KiB</option><option selected value="128">128 KiB · routed</option><option value="256">256 KiB</option><option value="1024">1 MiB</option></select>
+<p id="result" aria-live="polite"></p>
+<small>Estimate using repeated 8 KiB blocks and fixed detector and sorter memories. Only the 128 KiB version was routed. Spare area alone cannot guarantee a fit.</small></div>
+<p>Wider values need more storage per channel. Longer event histories need more entries. Extra read ports add selection logic and wires. Reducing the queue releases space but also shortens the pause the system can absorb. The <a href="../chip-size/">earlier 1 MiB estimate</a> assumed a different, denser memory technology.</p>
+<h2>From code to a physical trial</h2>
+<ol>
+<li><b>Simulate.</b> Compare latch memories with the original behavior. Check reads during writes, queue wraparound and stalled output. The sampled memory tests found no mismatches.</li>
+<li><b>Synthesize.</b> Map the RTL onto standard logic cells. Check that every memory is accounted for before interpreting the area report.</li>
+<li><b>Build the memory blocks.</b> Place and wire each of the four block types. All four passed the layout versus schematic connectivity check.</li>
+<li><b>Assemble the core.</b> Place the 40 blocks, distribute power and clock, then route the signals. The routed core passed the connectivity comparison with memories included.</li>
+<li><b>Add pads and check again.</b> The second pad trial met setup and hold timing in the reported run, with little hold margin. The connectivity comparison treated pads as black boxes, leaving their internal circuits unchecked.</li>
+</ol>
+<h2>What still prevents fabrication?</h2>
+<p>Of 69 placed pads, 28 have connections for core power, ground, clock or reset. The current pad plan covers one recording link. The other three links, remaining pad wiring, receivers, radio interface and test logic still need work. Slow signal transitions and manufacturing-rule findings also remain open.</p>
+<p><a href="../flow/">Walk through the tool stages →</a></p>
+</main>
+<script>
+const size=document.querySelector('#size')
+function update(){
+ const blocks=Number(size.value)/8, area=2.845+blocks*0.1495, free=5.97-area
+ document.querySelector('#result').textContent=blocks+' queue blocks bring total memory area to about '+area.toFixed(2)+' mm². '+(free<0?'Memory alone exceeds the core by '+(-free).toFixed(2)+' mm².':'About '+free.toFixed(2)+' mm² remains inside the core.')
+}
+size.addEventListener('change',update)
+update()
+</script>
+</body></html>
