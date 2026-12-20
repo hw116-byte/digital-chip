@@ -124,7 +124,7 @@ h2{font-size:clamp(21px,2.2vw,27px);margin:6px 0 11px}h3{letter-spacing:-.015em;
 <section class="chapter" id="layouts">
 <div class="eyebrow">4K digital die &nbsp; / &nbsp; 20 December 2026</div>
 <h1>How small can we go?</h1>
-<p class="intro">Reserve <b>2 × 4 mm</b> for planning. The smallest placement tested here is <b>1.8 × 4 mm</b>, with the same 100 pad sites and a 128 KiB packet queue. That saves 10% of die area if the memory blocks and wire bonds work at this size.</p>
+<p class="intro">Use <b>2 × 4 mm</b> as the working target at 104 µm pad pitch. The smallest placement tested here is <b>1.8 × 4 mm</b>, with the same 100 pad sites and a 128 KiB packet queue. It saves 10% of the area if the full memory circuits and wire bonds fit.</p>
 <div class="lxPair">
 <figure><div class="lxDiagram"><div id="lxOld" class="lxOutline" role="img" aria-label="Two by four millimeters, with four open positions on the left edge and 40 large latch memory blocks"></div></div><figcaption>2 × 4 mm · routed core with the new pad plan</figcaption></figure>
 <figure><div class="lxDiagram"><div id="lxNew" class="lxOutline" role="img" aria-label="1.8 by four millimeters with all 100 sites occupied and 40 estimated memory outlines"></div></div><figcaption>1.8 × 4 mm · estimated SRAM outlines</figcaption></figure>
@@ -150,7 +150,7 @@ h2{font-size:clamp(21px,2.2vw,27px);margin:6px 0 11px}h3{letter-spacing:-.015em;
 </div>
 <article class="paper lxSpace">
 <h2>What stops the next shrink?</h2>
-<p>The 4 mm edge is fixed for alignment with a recording chip. The bond wires need a minimum distance between their centers, called <b>pitch</b>. A smaller memory frees interior space, but it cannot shorten a row of bond wires.</p>
+<p>The 4 mm edge is fixed for alignment with a recording chip. The bond wires need a minimum distance between their centers, called <b>pitch</b>. At the trial pitch of 104 µm, the smallest width allowed by the pad rows is <b>1.792 mm</b>. If assembly requires 122 µm, that width jumps to <b>2.758 mm</b>. Both assume a single row along all four edges.</p>
 <div class="lxControls"><label>Pad pitch<select id="lxPitch"><option value="104">104 µm · trial</option><option value="110">110 µm</option><option value="120">120 µm</option><option value="122">122 µm</option><option value="132">132 µm</option><option value="140">140 µm</option></select></label>
 <label>Pad count<input type="number" min="40" max="160" value="100" id="lxCount" step="1"></label><button type="button" id="lxReset">Reset trial</button></div>
 <div id="lxOutput" aria-live="polite"></div>
@@ -158,25 +158,36 @@ h2{font-size:clamp(21px,2.2vw,27px);margin:6px 0 11px}h3{letter-spacing:-.015em;
 </article>
 <article class="paper lxSpace"><h2>Inside the SRAM experiment</h2>
 <p>An address selects a row of storage cells, then part of that row supplies one word. The array stores bits. A usable memory also needs circuits to choose the row, sense a small voltage, drive writes and hold the output for the next clock.</p>
-<div class="lxTable"><table><thead><tr><th>Function</th><th>Banks</th><th>Words × bits each</th><th>Physical rows × columns</th><th>Useful storage</th></tr></thead><tbody>
-<tr><td>Filter history</td><td>4</td><td>1,024 × 72</td><td>256 × 288</td><td>36 KiB</td></tr>
-<tr><td>Peak search</td><td>4</td><td>1,024 × 24</td><td>256 × 96</td><td>12 KiB</td></tr>
-<tr><td>Time ordering</td><td>64</td><td>1,024 × 16</td><td>256 × 64</td><td>104 KiB</td></tr>
-<tr><td>Packet queue</td><td>16</td><td>8,192 × 8</td><td>512 × 128</td><td>128 KiB</td></tr></tbody>
-<tfoot><tr><th>Total</th><th>88</th><th colspan="2">304 KiB physically modeled</th><th>280 KiB useful</th></tr></tfoot></table></div>
+<div class="lxTable"><table><thead><tr><th>Function</th><th>Banks</th><th>Words × bits each</th><th>Physical rows × columns</th><th>Useful storage</th><th>Trial area</th></tr></thead><tbody>
+<tr><td>Filter history</td><td>4</td><td>1,024 × 72</td><td>256 × 288</td><td>36 KiB</td><td>0.139 mm²</td></tr>
+<tr><td>Peak search</td><td>4</td><td>1,024 × 24</td><td>256 × 96</td><td>12 KiB</td><td>0.035 mm²</td></tr>
+<tr><td>Time ordering</td><td>64</td><td>1,024 × 16</td><td>256 × 64</td><td>104 KiB</td><td>0.828 mm²</td></tr>
+<tr><td>Packet queue</td><td>16</td><td>8,192 × 8</td><td>512 × 128</td><td>128 KiB</td><td>0.445 mm²</td></tr></tbody>
+<tfoot><tr><th>Total</th><th>88</th><th colspan="2">304 KiB physically modeled</th><th>280 KiB useful</th><th>1.447 mm²</th></tr></tfoot></table></div>
+<p class="subtle">Trial area is the space set aside for all copies, including estimated support circuits. The packet queue matches the current 128 KiB design. <a class="lxLink" href="#radio">Check UWB traffic</a> before freezing the size. A larger queue changes the storage requirement.</p>
 <p class="subtle">Time ordering uses 13 of 16 bits per entry. The three spare bits account for 24 KiB across the chip. Groups of four time banks share a placement rectangle, so 88 banks become 40 outlines.</p>
 </article>
 <article class="paper lxSpace">
 <h2>What passed and what still needs work</h2>
 <div class="lxSteps">
 <div><b>01 &nbsp; Memory behavior</b><p>All 88 modeled banks passed four address patterns covering 819,200 word comparisons. The models also matched the reference memories over 400,000 randomized cycles.</p></div>
-<div><b>02 &nbsp; RTL and gate simulation</b><p>A pulse on channel 300 produced one event. All 252 packet bytes matched in both simulations. The gate test reused the synthesized core with new synchronous memory models. It checks function without wire delays.</p></div>
-<div><b>03 &nbsp; Array geometry</b><p>Four full-capacity bit-cell layouts were generated and counted. These cover the storage grids only. The 1.45 mm² reservation includes estimated control circuitry and spacing inside groups.</p></div>
-<div><b>04 &nbsp; Placement and routing</b><p>All 100 pads and 40 memory groups fit without overlaps. Early routing reported 0.02% horizontal and 0.06% vertical overflow. Some scan chains were undefined. Power, clock and detailed signal routing remain open for this version.</p></div>
+<div><b>02 &nbsp; RTL and gate simulation</b><p>A pulse on channel 300 produced one event. All 252 packet bytes matched in both simulations. The gate test reused the synthesized processing logic with new synchronous memory models. It checks function without wire delays.</p></div>
+<div><b>03 &nbsp; Array geometry</b><p>Four full-capacity bit-cell layouts were generated and counted. These cover the storage grids only. The 1.45 mm² reservation includes estimated control circuitry and spacing inside groups. A complete SRAM compiler was unavailable.</p></div>
+<div><b>04 &nbsp; Placement and routing</b><p>All 100 pads and 40 memory groups fit without overlaps. Early routing reported 0.02% horizontal and 0.06% vertical overflow. The tool reported errors for undefined test scan chains. Power, clock and detailed signal routing remain open for this version.</p></div>
 </div>
 <div class="lxCheck"><b>Physical verification remains open.</b> A separate assembly combines the 88 storage grids with 100 pad layouts at the trial coordinates. It omits the control circuits, logic and interconnect. The manufacturing rule check flagged 43,174 results across 92 checks. This assembly cannot pass a full circuit comparison until the missing circuits and wiring exist.</div>
 <details><summary>What would count as a finished chip?</summary><p>Obtain complete process-qualified memory layouts, functional models and timing data. Connect the receivers, control logic, test ports, radio writer and pad circuits. Repeat timing at operating corners, power checks, detailed routing, physical rule checks and the comparison of layout against the schematic. A placed outline alone cannot establish a manufacturing minimum.</p></details>
-<!--DETAILS-->
+<details><summary>How much of each bank was circuit-tested?</summary>
+<p>The digital test covered every memory address. In a separate transistor simulation, the circuit for one bank of each type wrote opposite patterns to the first and last rows, then swapped them and read them back.</p>
+<div class="lxTable"><table><thead><tr><th>Bank</th><th>Rows connected</th><th>Columns simulated</th><th>Bits checked</th></tr></thead><tbody>
+<tr><td>Time ordering</td><td>256</td><td>64 of 64</td><td>256</td></tr>
+<tr><td>Peak search</td><td>256</td><td>96 of 96</td><td>384</td></tr>
+<tr><td>Filter history</td><td>256</td><td>8 of 288</td><td>32</td></tr>
+<tr><td>Packet queue</td><td>512</td><td>8 of 128</td><td>32</td></tr>
+</tbody></table></div>
+<p><b>All 704 sampled bits matched</b> across four reads per bank. The two largest banks used representative strips with the full column height. Ideal signals selected the rows. Software interpreted the read voltages. The circuit runs raised model and connectivity warnings. Real drivers, sensing circuits, wire delays and performance across operating conditions still need testing.</p>
+</details>
+
 </article>
 </section>
 
@@ -425,11 +436,12 @@ function lxBudget(){
  if(n<40||n>160||!Number.isInteger(n)){output.textContent='Enter a whole number of sites from 40 through 160.';return}
  const long=Math.floor(3640/p)+1;
  const small=Math.floor(1360/p)+1,large=Math.floor(1560/p)+1;
- const bound=(440+Math.max(0,Math.ceil(n/2)-long-1)*p)/1000;
+ const shortCount=Math.max(0,Math.ceil(n/2)-long);
+ const bound=(440+(shortCount-1)*p)/1000;
  const cap=2*(long+small),wide=2*(long+large);
  output.dataset.short=String(cap<n);
  const diff=(c)=>c===n?'all used':c>n?(c-n)+' spare':(n-c)+' short';
- output.innerHTML='<b>'+bound.toFixed(3)+' mm minimum width from the pad row alone</b>1.8 mm width · '+cap+' sites ('+diff(cap)+') &nbsp; / &nbsp; 2.0 mm width · '+wide+' sites ('+diff(wide)+')';
+ output.innerHTML='<b>'+(shortCount?bound.toFixed(3)+' mm minimum width from the pad row alone':'The two long sides have enough sites. Interior space still sets a width limit.')+'</b>1.8 mm width · '+cap+' sites ('+diff(cap)+') &nbsp; / &nbsp; 2.0 mm width · '+wide+' sites ('+diff(wide)+')';
 }
 $('#lxCount').oninput=$('#lxPitch').onchange=lxBudget;
 $('#lxReset').onclick=()=>{$('#lxCount').value=100;$('#lxPitch').value=104;lxBudget()};
