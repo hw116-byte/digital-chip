@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NR22 · From RTL to silicon</title>
+<style>
+:root{--ink:#142f3d;--dark:#102f40;--green:#006c60;--mid:#49636d;--rule:#d7e2e1;--fog:#edf5f3;--accent:#ffc077;--error:#a33e17;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:#f6f8f7;font-synthesis:none}
+*{box-sizing:border-box}body,h1,h2,h3,p,figure,pre,ol,ul{margin:0}button,select,input{font:inherit;color:inherit}button,summary,select{cursor:pointer}button{border:0;background:none;padding:0}a{color:var(--green);text-decoration:none}button:hover,a:hover,summary:hover{text-decoration:underline;text-underline-offset:4px}button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e17e26;outline-offset:3px}
+main,.inner,footer{width:min(1230px,94%);margin:auto}header{background:white;border-bottom:1px solid var(--rule)}.inner,nav,.row,.actions,.score,.split,.facts,.pair{display:flex;align-items:center;gap:14px}.inner,.row,.actions{justify-content:space-between}.inner{min-height:67px}.brand{display:flex;align-items:center;color:var(--ink);gap:11px;font-weight:700;letter-spacing:-.025em}.brand i{width:19px;height:25px;border:2px solid var(--green);border-radius:3px;background:repeating-linear-gradient(0deg,#0b776b 0 3px,white 3px 4px);box-shadow:inset 0 0 0 2px white}.brand span{color:var(--mid);font-weight:450;border-left:1px solid var(--rule);padding-left:12px;font-size:14px;letter-spacing:0}
+nav{gap:24px;align-self:stretch}nav a{font-size:15px;font-weight:550;white-space:nowrap;display:flex;align-items:center;color:var(--mid);border-bottom:3px solid transparent;padding-top:3px}nav a[aria-current]{border-color:var(--green);color:var(--green)}
+.intro{padding:28px 0 23px}.eyebrow,.cap,label{color:var(--green);font-weight:650;font-size:12px;letter-spacing:.085em;text-transform:uppercase}.cap{color:var(--mid);letter-spacing:.055em}.intro h1{font-size:clamp(30px,3.3vw,45px);letter-spacing:-.045em;line-height:1.09;margin:6px 0 10px}.intro p{max-width:87ch;font-size:17px}p{color:var(--mid);max-width:78ch}strong,b{color:var(--ink)}h2,h3{line-height:1.14;letter-spacing:-.032em}h2{font-size:clamp(25px,2.16vw,31px);margin:7px 0 12px}h3{font-size:20px;margin-bottom:8px}p+p{margin-top:10px}.sm,small{font-size:14px;line-height:1.45}.sm{color:var(--mid)}
+.workspace{display:grid;grid-template-columns:192px minmax(0,1fr) minmax(300px,30%);gap:18px;align-items:start}.rail,.panel,.aside,.tray,.labgrid>*{min-width:0}.rail{display:grid;gap:3px}.rail a{display:flex;align-items:center;padding:12px 9px;gap:10px;color:var(--mid);font-weight:530;font-size:15px;border-radius:8px;line-height:1.3}.rail a span,.mono,code,pre,.tagnum{font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}.rail a span{color:#657b82;font-size:12px}.rail [aria-current]{background:#dceee9;color:var(--green);font-weight:670}.rail a:hover{background:#e7efec;text-decoration:none}.rail a[aria-current] span{color:var(--green)}.rail .cap{margin:3px 8px 7px}.rail .cap:not(:first-child){margin-top:16px}.rail a.impacted:after{content:"";margin-left:auto;width:6px;height:6px;border-radius:99px;background:#b85925;flex:none}.compact{display:none}
+.panel,.tray,.plain{background:white;border:1px solid var(--rule);border-radius:14px;padding:clamp(20px,2.2vw,30px)}.panel>.explain{font-size:17px;line-height:1.5;max-width:60ch}.panel .row{align-items:baseline}.tagnum{font-size:12px;color:var(--mid);white-space:nowrap}.example{padding:17px 19px;background:var(--fog);border-radius:10px;margin:19px 0}.example h3{font-size:18px;letter-spacing:-.018em}.example p{font-size:15px}.example strong{color:#005f56}.example .cap{margin-bottom:8px}code{color:var(--green);overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0;color:#21414d;background:#f3f6f7;padding:12px 14px;border-left:3px solid #91b4b3;line-height:1.65}
+summary{font-size:15px;font-weight:600;color:var(--green)}details{padding:13px 0;border-top:1px solid var(--rule);font-size:15px}details>p:first-of-type{margin-top:10px}.actions{padding-top:18px;border-top:1px solid var(--rule);margin-top:12px;font-size:15px;font-weight:600;flex-wrap:wrap}.btn,.lightbtn{display:inline-flex;align-items:center;justify-content:center;color:white;background:var(--green);font-weight:600;border-radius:8px;padding:11px 16px;font-size:15px;line-height:1.35}.btn:hover{background:#005347;text-decoration:none}.lightbtn{color:var(--green);background:#e7f3ef}.cause{padding:0 0 16px;font-size:15px}.cause a,.underline{display:inline-block;font-weight:600;text-decoration:underline;text-decoration-color:#82b1ad;text-underline-offset:3px;margin-top:6px}
+.chip{color:#fff;background:var(--dark);border-radius:14px;padding:20px 22px}.chip p,.chip .cap{color:#c3d6dd}.chip b,.chip strong{color:white}.chip .row{font-size:15px}.chip .row small{color:#bbd0d6;font-size:13px}.diagram{display:flex;align-items:center;position:relative;width:min(100%,338px);margin:18px auto}.die{width:52%;position:relative;aspect-ratio:1/2;background:#092535;border:1px solid #73939d;flex:none}.die i,.die b{position:absolute;display:block;border-radius:1px}.die i{background:#d5b682}.die b{background:var(--c);box-shadow:inset 0 0 0 .6px #0c3042}.die [data-fade]{opacity:.27}.die [data-lit]{box-shadow:inset 0 0 0 1px white}.call{position:absolute;left:59%;width:41%;transform:translateY(-50%);text-align:left;line-height:1.2;font-size:14px;color:#b7ced6;letter-spacing:-.01em;padding:4px 0}.call:before{content:"";position:absolute;width:19%;left:-23%;top:50%;border-top:1px solid currentColor}.call small{display:block;color:inherit;font-size:12px;margin-top:3px}.call.active{color:var(--accent);font-weight:600}.chip a.call:hover{color:white}.chip p{font-size:14px;line-height:1.45}.chip .peek{display:block;background:#244859;color:white;padding:9px 12px;border-radius:6px;margin-top:14px;font-size:14px;width:100%;text-align:center}.aside .sm{margin:13px 5px}.clock{display:flex;gap:4px;align-items:flex-end;margin:12px 0}.clock span{display:grid;place-items:center;flex:1;background:#d7e8e5;font-variant-numeric:tabular-nums;padding:8px 0;border-radius:4px;font-size:14px}.clock .on{color:white;background:#087971;font-weight:550}.word{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}.word b{background:#d3e6e2;flex:auto;border-radius:4px;text-align:center;color:#0b5c55;padding:8px;font-size:14px}.word b:nth-child(2){background:#c8dde5;color:#275366}.word b:nth-child(3){background:#e2e1ec;color:#4d4779}.wave{display:flex;gap:6px;margin:10px 0}.wave button{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;font-size:12px;color:var(--mid);height:101px;border-top:1px solid #aec9c6;background:#e2eeeb;padding-bottom:4px}.wave i{width:63%;background:#45908a;border-radius:0 0 2px 2px;margin-bottom:auto}.wave [aria-pressed=true] i{background:#bf6125}.wave [aria-pressed=true]{color:#7f3b10;font-weight:700}.traceOut{min-height:45px}.bits{display:grid;gap:6px;grid-template-columns:repeat(8,1fr);margin:13px 0}.bits span{background:#d6e6e3;text-align:center;font-size:14px;padding:4px;border-radius:4px}.bits .hot{background:#087971;color:white}
+.labgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}.choices{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.choices a{padding:9px 14px;background:white;border:1px solid var(--rule);border-radius:8px;font-size:15px;color:var(--mid);font-weight:560}.choices [aria-current]{color:white;background:var(--dark);border-color:var(--dark)}.tray>p{margin-bottom:12px}.fields{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:18px 0}.fields label,.compact label{flex:1;display:block;min-width:106px}.fields select,.compact select{margin-top:6px;background:white;border:1px solid #a7bcbe;border-radius:7px;font:500 15px -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink);width:100%;padding:9px 7px;min-height:40px}.fields label.wide{flex:1.6;min-width:150px}.score{gap:20px;flex-wrap:wrap;margin:14px 0}.score>div{font-size:13px;color:var(--mid)}.score b{font-size:25px;font-weight:650;display:block;letter-spacing:-.025em;line-height:1.4;font-variant-numeric:tabular-nums}.good,.score b.good{color:var(--green)}.bad,.score b.bad{color:var(--error)}.matrix{width:100%;overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums;margin:12px 0}td,th{text-align:right;padding:9px 7px;border-bottom:1px solid var(--rule);white-space:nowrap}td:first-child,th:first-child{text-align:left}th{font-size:13px;color:var(--mid);font-weight:580}tr.selected{background:#e5f2ee;font-weight:620}td a{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.impact{display:grid;grid-template-columns:128px 1fr;gap:15px;font-size:15px;border-top:1px solid var(--rule);padding:13px 0;line-height:1.4}.impact a{font-weight:600}.impact span{color:var(--mid)}.subtle{font-size:14px;color:var(--mid);margin-top:16px}.area{display:flex;border-radius:4px;height:21px;overflow:hidden;background:#e8efef;margin:10px 0 12px}.area i{height:100%;border-right:1px solid white}.area i:last-child{border:0}.stack{display:grid;gap:18px;min-width:0}.labelrow{display:flex;justify-content:space-between;gap:8px;font-size:14px}.compare{padding:16px 0 4px}.tiny{font-size:13px;color:var(--mid)}.flow .rail{gap:1px}.flow .rail a{padding:7px 8px;font-size:14px}.choicebar{margin-bottom:16px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}.choicebar select{font-size:15px;padding:8px;background:white;border:1px solid #acc3c3;border-radius:6px}.badge{font-size:12px;letter-spacing:.04em;color:#913f16;background:#fff1df;border-radius:5px;padding:3px 7px}.jumps{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;font-weight:600;margin-bottom:10px}
+footer{margin-top:30px;padding:16px 0 34px;border-top:1px solid var(--rule);font-size:14px;display:flex;gap:12px 24px;flex-wrap:wrap;color:var(--mid)}footer a:first-child{margin-right:auto}.note{font-size:14px;background:#fff4e5;padding:11px 15px;border-radius:6px;color:#76461b;margin:12px 0}
+dialog{max-width:min(1100px,97vw);width:100%;padding:0;border:0;border-radius:14px;color:var(--ink);max-height:92dvh}dialog::backdrop{background:#071e30b0}.dhead{padding:16px 20px;position:sticky;top:0;background:white;z-index:1;border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:12px;justify-content:space-between}.dhead h3{margin:0;font-size:18px}.dbody{padding:18px}.dbody img{width:100%;height:auto;max-height:67dvh;object-fit:contain;background:#0b2535}.dbody pre{max-height:58dvh;overflow:auto;white-space:pre;margin-bottom:6px}.dbody pre span{display:block;min-width:max-content}.dbody pre span.hot{background:#daf1e8}.dbody pre i{display:inline-block;width:47px;color:#648089;user-select:none}.dbody select{padding:6px;max-width:100%;background:white;border:1px solid var(--rule);border-radius:6px}
+@media(max-width:1080px){.workspace{grid-template-columns:166px minmax(0,1fr) 27%;gap:12px}.chip{padding:16px 14px}.call{font-size:12px}.call small{font-size:11px}.brand span{display:none}.panel,.tray{padding:19px}.rail a{font-size:14px;padding:10px 8px}.example{padding:15px}.impact{grid-template-columns:105px 1fr}}
+@media(max-width:900px){.workspace{grid-template-columns:minmax(0,1fr) 34%}.compact{display:block;grid-column:1/-1;margin-bottom:1px}.compact select{margin-top:0}.rail{display:none}.intro{padding:22px 0 16px}.labgrid{grid-template-columns:1fr}.chip .row{flex-wrap:wrap;gap:3px 9px}.inner{flex-wrap:wrap;gap:6px}.choices{gap:6px}.choices a{font-size:14px;padding:7px 11px}nav{gap:17px}.intro p{font-size:16px}}
+@media(max-width:680px){.inner{display:block;padding-top:13px}.brand span{display:block}nav{gap:12px;justify-content:space-between;margin-top:6px}nav a{font-size:13px;padding:10px 0 8px}.workspace{grid-template-columns:1fr}.chip{display:grid;grid-template-columns:50% 1fr;align-items:center;gap:10px 16px}.chip .diagram{grid-column:1;grid-row:1/5;margin:0}.chip .row{align-self:end;display:block}.chip .row small{display:block}.chip p{font-size:13px}.chip .peek{padding:8px 6px;font-size:13px;margin:0}.call{font-size:11px}.call small{font-size:10px}.aside .sm{margin:9px 0}.intro h1{font-size:30px}.intro p,.panel>.explain{font-size:15px}.sm{font-size:13px}.panel,.tray{padding:17px}.eyebrow,.cap,label{font-size:11px}.panel .row{gap:6px}.actions{gap:10px;font-size:14px}.btn,.lightbtn{font-size:14px;padding:10px 12px}.tagnum{font-size:11px}.info{font-size:14px}.score{gap:15px}.score b{font-size:23px}.impact{grid-template-columns:94px 1fr;gap:10px;font-size:14px}.fields{gap:10px}.matrix table{font-size:13px}.matrix th,.matrix td{padding:8px 5px}.matrix th{font-size:12px}.chip .row b{font-size:14px}.fields label.wide{min-width:126px}.chip .call small{display:none}.diagram .call{line-height:1}.intro{padding:17px 0}.flow .choicebar{gap:6px}.choicebar select{width:100%}.aside{grid-row:3}.chip a.call{font-size:11px}.dbody{padding:10px}.jumps{gap:6px 14px}.example{padding:13px 12px}.choices{margin-bottom:12px}.mono{font-size:12px}}
+@media(max-width:390px){nav{gap:6px}nav a{font-size:12px}.chip .row b{font-size:13px}.chip{grid-template-columns:53% 1fr;gap:8px 11px}.chip .call{font-size:10px}.tagnum{display:none}.pair,.row{flex-wrap:wrap}.fields label{min-width:91px}.fields label.wide{min-width:135px}.fields select{font-size:14px}.score{gap:11px}.score b{font-size:20px}}
+@media print{header,footer,.rail,.compact,.actions,.peek,.choices{display:none}.workspace{grid-template-columns:1fr 33%}.labgrid{grid-template-columns:1fr 1fr;gap:10px}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.chip{break-inside:avoid}body{font-size:14px}}
+.legend{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:13px;color:var(--mid);margin:8px 0 15px}.legend i{display:inline-block;width:11px;height:11px;margin-right:5px;border-radius:2px}
+.compare .cap{margin-bottom:5px}.area{display:flex;flex-wrap:nowrap}.area i{flex-shrink:0}.miniPair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.miniPair .chip{padding:14px}.miniPair .chip .row{gap:6px;flex-wrap:wrap}.miniPair .call{font-size:12px}.miniPair .call small{font-size:11px}.miniPair .chip .row b{font-size:14px}.miniPair .chip p{font-size:13px}
+.traceOut{margin-bottom:6px}.traceOut strong{color:#0b5a55}.wave button{min-width:0}.panel>.explain+p{margin-top:17px}#sizing h3{font-size:21px}#sizing details,.compare+details{margin-top:13px}.dbody pre{position:relative}.choicebar .sm{color:var(--green)}.ctaRow{margin-top:18px}
+@media(min-width:901px) and (max-width:1100px){.miniPair .call small{display:none}.miniPair .call{font-size:11px}.miniPair .chip{padding:10px}.miniPair .chip .row small{font-size:11px}}
+@media(max-width:680px){.miniPair{grid-template-columns:1fr}.miniPair .chip{padding:18px}.miniPair .chip .row small{font-size:12px}.chip .call small{display:none}.chip .call{font-size:11px}.matrix td:nth-child(2){white-space:normal}.intro p{line-height:1.45}}
+@media(max-width:360px){.matrix th,.matrix td{padding:7px 3px}.chip .call,.miniPair .chip .call{font-size:10px}.chip .row b{font-size:12px}.chip .row small{font-size:11px}nav a{font-size:11px}.labgrid .tray{padding:13px}}
+.editSource{font-size:14px;border:1px solid var(--rule);border-radius:9px;padding:12px 14px;margin:15px 0 10px}.editSource p{margin-top:5px}.editSource .row{flex-wrap:wrap;gap:6px}.editSource .row button{color:var(--green);font-size:14px;font-weight:600}.editSource .row a{font-weight:600}.editSource code{font-size:14px}.changesum{margin-top:14px;font-size:15px;color:var(--mid);background:var(--fog);padding:12px 15px;border-radius:8px}.changesum b{color:var(--green)}
+@media(max-width:680px){.changesum{font-size:14px}.score>div{min-width:70px}.clock span{padding:6px 0}}
+.aside .changesum{margin:0 0 10px;border:1px solid #c8dfd9;font-size:14px}.chip .call{z-index:1}.inlineTrace{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><div class="inner"><a class="brand" href="../#overview"><i></i>NR22 <span>Digital chip</span></a><nav aria-label="Explorer"><a href="#rtl-input">Read the RTL</a><a href="#edit-queue">Change the RTL</a><a href="#flow-1">Chip pipeline</a><a href="#size">Die size</a></nav></div></header>
+<main id="app"></main>
+<footer><a href="../#overview">← Design overview</a><a href="../#layouts">Layout comparison</a><a href="../#radio">UWB study</a><a href="../#pads">Signal list</a><span>4K digital core · 128 KiB trial</span></footer>
+<dialog id="dialog"><div class="dhead"><h3 id="dtitle"></h3><button class="lightbtn" id="close">Close ×</button></div><div class="dbody"></div></dialog>
+<script>
+'use strict'
+const runs={"64":{"queue_KiB":64.0,"usable_KiB":216.0,"slots":256.0,"latch_mm2":4.040488,"sram_mm2":1.224512,"core_mm2":1.85194,"edge104_min_mm":1.792,"edge122_min_mm":2.758,"mixed_0ms_offered":167725.0,"mixed_0ms_lost":3210.0,"mixed_0ms_pct":1.9138,"mixed_0ms_peak_slots":256.0,"mixed_50ms_offered":167725.0,"mixed_50ms_lost":139779.0,"mixed_50ms_pct":83.3382,"mixed_50ms_peak_slots":256.0,"mixed_100ms_offered":167725.0,"mixed_100ms_lost":139779.0,"mixed_100ms_pct":83.3382,"mixed_100ms_peak_slots":256.0,"repeat_0ms_offered":248416.0,"repeat_0ms_lost":78270.0,"repeat_0ms_pct":31.5076,"repeat_0ms_peak_slots":256.0,"repeat_50ms_offered":248416.0,"repeat_50ms_lost":219016.0,"repeat_50ms_pct":88.165,"repeat_50ms_peak_slots":256.0,"repeat_100ms_offered":248416.0,"repeat_100ms_lost":219016.0,"repeat_100ms_pct":88.165,"repeat_100ms_peak_slots":256.0},"128":{"queue_KiB":128.0,"usable_KiB":280.0,"slots":512.0,"latch_mm2":5.23659,"sram_mm2":1.446976,"core_mm2":2.16442,"edge104_min_mm":1.792,"edge122_min_mm":2.758,"mixed_0ms_offered":167725.0,"mixed_0ms_lost":0.0,"mixed_0ms_pct":0.0,"mixed_0ms_peak_slots":321.0,"mixed_50ms_offered":167725.0,"mixed_50ms_lost":105467.0,"mixed_50ms_pct":62.8809,"mixed_50ms_peak_slots":512.0,"mixed_100ms_offered":167725.0,"mixed_100ms_lost":124729.0,"mixed_100ms_pct":74.3652,"mixed_100ms_peak_slots":512.0,"repeat_0ms_offered":248416.0,"repeat_0ms_lost":60135.0,"repeat_0ms_pct":24.2074,"repeat_0ms_peak_slots":512.0,"repeat_50ms_offered":248416.0,"repeat_50ms_lost":201048.0,"repeat_50ms_pct":80.932,"repeat_50ms_peak_slots":512.0,"repeat_100ms_offered":248416.0,"repeat_100ms_lost":201048.0,"repeat_100ms_pct":80.932,"repeat_100ms_peak_slots":512.0},"256":{"queue_KiB":256.0,"usable_KiB":408.0,"slots":1024.0,"latch_mm2":7.628793,"sram_mm2":1.891904,"core_mm2":2.78938,"edge104_min_mm":1.792,"edge122_min_mm":2.758,"mixed_0ms_offered":167725.0,"mixed_0ms_lost":0.0,"mixed_0ms_pct":0.0,"mixed_0ms_peak_slots":321.0,"mixed_50ms_offered":167725.0,"mixed_50ms_lost":26179.0,"mixed_50ms_pct":15.6083,"mixed_50ms_peak_slots":1024.0,"mixed_100ms_offered":167725.0,"mixed_100ms_lost":93398.0,"mixed_100ms_pct":55.6852,"mixed_100ms_peak_slots":1024.0,"repeat_0ms_offered":248416.0,"repeat_0ms_lost":24598.0,"repeat_0ms_pct":9.9019,"repeat_0ms_peak_slots":1024.0,"repeat_50ms_offered":248416.0,"repeat_50ms_lost":124757.0,"repeat_50ms_pct":50.221,"repeat_50ms_peak_slots":1024.0,"repeat_100ms_offered":248416.0,"repeat_100ms_lost":167400.0,"repeat_100ms_pct":67.387,"repeat_100ms_peak_slots":1024.0},"512":{"queue_KiB":512.0,"usable_KiB":664.0,"slots":2048.0,"latch_mm2":12.413199,"sram_mm2":2.78176,"core_mm2":4.0393,"edge104_min_mm":1.792,"edge122_min_mm":2.758,"mixed_0ms_offered":167725.0,"mixed_0ms_lost":0.0,"mixed_0ms_pct":0.0,"mixed_0ms_peak_slots":321.0,"mixed_50ms_offered":167725.0,"mixed_50ms_lost":0.0,"mixed_50ms_pct":0.0,"mixed_50ms_peak_slots":1290.0,"mixed_100ms_offered":167725.0,"mixed_100ms_lost":29626.0,"mixed_100ms_pct":17.6634,"mixed_100ms_peak_slots":2048.0,"repeat_0ms_offered":248416.0,"repeat_0ms_lost":0.0,"repeat_0ms_pct":0.0,"repeat_0ms_peak_slots":1439.0,"repeat_50ms_offered":248416.0,"repeat_50ms_lost":20281.0,"repeat_50ms_pct":8.1641,"repeat_50ms_peak_slots":2048.0,"repeat_100ms_offered":248416.0,"repeat_100ms_lost":104476.0,"repeat_100ms_pct":42.0569,"repeat_100ms_peak_slots":2048.0},"1024":{"queue_KiB":1024.0,"usable_KiB":1176.0,"slots":4096.0,"latch_mm2":21.982011,"sram_mm2":4.561472,"core_mm2":6.53914,"edge104_min_mm":2.156467,"edge122_min_mm":2.758,"mixed_0ms_offered":167725.0,"mixed_0ms_lost":0.0,"mixed_0ms_pct":0.0,"mixed_0ms_peak_slots":321.0,"mixed_50ms_offered":167725.0,"mixed_50ms_lost":0.0,"mixed_50ms_pct":0.0,"mixed_50ms_peak_slots":1290.0,"mixed_100ms_offered":167725.0,"mixed_100ms_lost":0.0,"mixed_100ms_pct":0.0,"mixed_100ms_peak_slots":2259.0,"repeat_0ms_offered":248416.0,"repeat_0ms_lost":0.0,"repeat_0ms_pct":0.0,"repeat_0ms_peak_slots":1439.0,"repeat_50ms_offered":248416.0,"repeat_50ms_lost":0.0,"repeat_50ms_pct":0.0,"repeat_50ms_peak_slots":2408.0,"repeat_100ms_offered":248416.0,"repeat_100ms_lost":0.0,"repeat_100ms_pct":0.0,"repeat_100ms_peak_slots":3377.0}},trace=[{"scan":19858.0,"threshold":-64.75,"filtered":-46.75},{"scan":19859.0,"threshold":-64.75,"filtered":-64.75},{"scan":19860.0,"threshold":-64.75,"filtered":-102.75},{"scan":19861.0,"threshold":-64.75,"filtered":-132.5},{"scan":19862.0,"threshold":-65.0,"filtered":-163.5},{"scan":19863.0,"threshold":-65.0,"filtered":-206.75},{"scan":19864.0,"threshold":-65.0,"filtered":-225.25},{"scan":19865.0,"threshold":-65.0,"filtered":-222.5},{"scan":19866.0,"threshold":-65.0,"filtered":-175.0}],home="../",privateView=false,sources=[],shots={};
+// The examples use two saved replays. They do not imply an end-to-end wireless test.
+const steps=[
+{id:'input',short:'Core inputs',title:'Four recording chips feed one core',mod:'128 KiB wrapper → processing core',group:'all',src:[],pic:null,
+text:'RTL describes circuits that run together on each clock edge. Four identical lanes each visit 1,024 channels in order. They share the arithmetic within a lane and keep a different history for every channel.',
+example:'The first four samples in one lane',ex:'<div class="clock">'+[0,1,2,3,4,5,6,7].map(i=>i%2?'<span>–</span>':'<span class="on">'+i/2+'</span>').join('')+'</div>One square is a 64 MHz clock tick. A number means that channel has a valid sample. A dash marks an idle input cycle. One scan takes <strong>2,048 clocks = 32&nbsp;µs</strong>.',
+why:'Each lane receives a valid bit, a 10-bit channel, a 32-bit scan number and a signed 16-bit sample. Lane zero uses the low bits of the parallel buses. The physical receivers still have to turn serial data into these words.',
+pseudo:'on each clock, for all four lanes in parallel\n  sample → reference → detector → timestamp\nall lanes → merger → packet builder → queue',
+check:'Reset is synchronous and active high. The merger first clears 16,384 addresses in parallel across four lanes. Only then does initialized release the lanes. Check reset, channel wrap and the first valid sample on every lane.',
+impact:'Adding lanes replicates history and arithmetic. Changing package signals also changes the pad budget.',edit:'pins',flow:1},
+{id:'reference',short:'Reference',title:'Remove the signal shared by 64 contacts',mod:'nr22_reference',group:'logic',src:[],pic:null,
+text:'Neighboring contacts can pick up the same disturbance. The reference circuit waits for all 64 readings in a group, computes one mean and subtracts it from each reading.',
+example:'Channel 300 belongs to channels 256–319',ex:'<div class="word"><b>Raw −163</b><b>Mean −82.75</b><b>Result −80.25</b></div>At scan 19,866, subtracting a negative mean moves the reading toward zero. The referenced value appears <strong>128 clocks</strong> after the raw sample.',
+why:'Two sets of 64 sample registers alternate. While one group arrives, the other is read out. The signed sum shifts right by six to divide by 64, rounding down in quarter-count units. This short buffer sits in the logic, outside the four large memory totals.',
+pseudo:'group = channel ÷ 64, rounded down\nmean = floor(sum of 64 fixed-point readings / 64)\nreferenced = saved reading − mean',
+check:'Once running, samples must alternate with idle clocks. A wrong channel, wrong scan, broken cadence or out-of-range sample sets source_fault for that lane. The fault holds until reset.',
+impact:'Changing the group size affects storage, the adder, the averaging shift, channel indexing and the time calculation.',edit:'clock',flow:3},
+{id:'filter',short:'Filter',title:'Remember each channel’s own baseline',mod:'nr22_amplitude · filter_state',group:'filter',src:[],pic:null,
+text:'Channel 300 returns every 32 µs. In between, the same circuit has processed 1,023 other channels. It reads channel 300’s old values, filters the new reading and writes the updated values back to that address.',
+example:'One 72-bit record per channel',ex:'<div class="word"><b>Baseline · 24</b><b>Smoothing · 25</b><b>Noise · 23</b></div><strong>4,096 × 72 bits ÷ 8 = 36 KiB.</strong> This stores three running values per channel. Keeping the entire waveform would take much more space.',
+why:'The baseline follows one sixteenth of the error per visit. The filter averages the residual with its previous value. An estimate of typical magnitude moves one fixed-point step up or down toward the new magnitude. The detector uses that estimate to set the threshold.',
+pseudo:'error = referenced − old baseline\nbaseline ← old baseline + error / 16\nsmoothed ← (error + old smoothed) / 2\nwrite back baseline, smoothed and adjusted noise',
+check:'On the first scan the circuit seeds the baseline and replaces stale memory. Check signed rounding, saturation, initialization and whether the new state reaches the correct channel. In the trace the filtered result is −175 at clock +131.',
+impact:'Narrower state words can save bits. They also change numerical precision and require another detection test.',edit:'precision',flow:6},
+{id:'peak',short:'Peak search',title:'Save the deepest sample until the search ends',mod:'nr22_amplitude · peak_state',group:'peak',src:[],pic:null,
+text:'After 4,096 warm-up scans, a sufficiently negative sample starts an eight-sample search. The threshold crossing can happen well before the deepest point. The detector keeps the best value and how long ago it occurred.',
+example:'Select a scan in the channel 300 trace',ex:'__WAVE__',
+why:'Each channel uses 3 bits for the remaining search, 16 for the signed minimum and 5 for either its age or the remaining lockout. That makes 4,096 × 24 bits = 12 KiB. One memory port reads and writes on alternate clocks.',
+pseudo:'if idle and below threshold, start with 7 visits left\non each visit, keep the lower value and its age\non the last visit, report current scan − saved age',
+check:'The search includes the triggering sample. A tie keeps the earlier minimum. New triggers are suppressed until 30 scans from the winning peak. Test adjacent events, false detections and the transition out of warm-up.',
+impact:'Changing the threshold changes which events enter the queue. It leaves the 24-bit peak record intact.',edit:'threshold',flow:3},
+{id:'time',short:'Timestamp',title:'Give the event the time of its peak',mod:'nr22_time',group:'logic',src:[],pic:null,
+text:'Each lane has a timestamp circuit. It combines the saved scan, the group of 64 channels and the lane’s timing offset. It also converts the peak to a signed 12-bit amplitude.',
+example:'Channel 300 · lane 0 · scan 19,864',ex:'<div class="word"><b>635.656 ms</b><b>Bin 6,356</b><b>Amplitude −225</b></div>There are 16 groups per scan. Group 4 adds 8 µs. The decision arrives at scan 19,866, in the <strong>next time bin</strong>. Using the saved time preserves the event order.',
+why:'Each 100 µs time bin contains 50 ticks of 2 µs. A multiply and shift implement integer division by 50. The circuit rounds quarter-count amplitudes to the nearest integer, with ties away from zero, and clamps the result to −2,048 through 2,047.',
+pseudo:'ticks = 16 × peak scan + floor(channel / 64) + lane phase\nbin = floor(ticks / 50)\namplitude = clamp12(round(quarter counts / 4))',
+check:'The phase is the lane index in this synchronized model. The timestamp appears three clocks after the event decision. Test bin boundaries, saturation and clipped counts. The real receiver must establish clock alignment.',
+impact:'A different time unit also changes sorter scheduling and the receiver’s interpretation of the packet header.',edit:'bins',flow:4},
+{id:'sort',short:'Event ordering',title:'Hold events until all four lanes catch up',mod:'nr22_sort_1r1w → nr22_merger',group:'sort',src:[],pic:null,
+text:'A late decision can describe an earlier peak. The merger waits eight 100 µs bins before reading a bin in channel order. It holds sixteen bins at once to leave room for incoming events while older ones drain.',
+example:'Bin 6,356 uses bank 4 of 16',ex:'<div class="bits">'+Array.from({length:16},(_,i)=>'<span class="'+(i===4?'hot':'')+'">'+i+'</span>').join('')+'</div>Each channel has a slot in each bank, with 1 valid bit and 12 amplitude bits. <strong>16 × 4,096 × 13 bits = 104 KiB</strong>, including empty slots.',
+why:'The low four bits of the time bin choose a bank. Four banks share a physical block and each lane has four such blocks. A read clears the entry. A pending write can supply the next read directly. This orders events by time and channel. It does not assign neurons to spikes.',
+pseudo:'bank = time bin mod 16\nstore [valid, amplitude] at lane, bank, channel\nwhen old enough, scan 4,096 positions and clear each',
+check:'The output waits if the packet builder is busy. A report can arrive too late, fall beyond the 16-bin window, or duplicate a channel in a bin. The last duplicate wins. Check the three sticky errors plus dropped and emitted.',
+impact:'Reducing the waiting delay alone frees zero bits. Reducing the number of physical banks changes addresses and overflow behavior.',edit:'bins',flow:6},
+{id:'packet',short:'Packet builder',title:'Pack channel and amplitude into three bytes',mod:'nr22_raw',group:'logic',src:[],pic:null,
+text:'The encoder collects up to 77 events from a single time bin. It writes the time once in the header, places each channel and amplitude in a 24-bit word and computes a checksum before sending.',
+example:'A decoded entry from a separate packet replay',ex:'<div class="word"><b>−225 → F1F</b><b>300 → 12C</b><b>2C F1 F1</b></div>The combined hex word is <strong>F1F12C</strong>. The low byte leaves first. This is entry 2 of 52 in packet 9,510, at byte offsets 21–23.',
+why:'The 18-byte header contains a stream ID, sequence number, CRC-32 checksum, time bin, format and event count. The encoder hashes the header with a zero checksum plus occupied payload, pads the frame with zeroes, then writes the meaningful length at byte 251.',
+pseudo:'FILL  collect until 77 events or a nonempty bin closes\nHASH  checksum 18 + 3 × count bytes\nSEND  stream 252 bytes, advancing only when ready',
+check:'An empty bin sends nothing. One event still takes a full 252-byte frame. Verify byte order, length, checksum and that the encoder holds data steady when the next block is busy.',
+impact:'Combining time bins could reduce traffic, but the format would need additional timing information and a matching receiver.',edit:'format',flow:3},
+{id:'queue',short:'Packet queue',title:'Keep complete packets while the radio is busy',mod:'nr22_queue · core wrapper',group:'queue',src:[],pic:null,
+text:'Detection keeps running while the external ultra-wideband (UWB) radio waits. The queue stores finished frames in arrival order and holds each one until its final byte transfers.',
+example:'The active wrapper sets LOG2_SLOTS to 9',ex:'<div class="word"><b>2⁹ = 512 slots</b><b>256 B per slot</b><b>128 KiB</b></div>Each slot sends 252 bytes and skips four. Two 64 KiB banks use sixteen 8 KiB blocks. The wrapper overrides the core default of 11. A separate 1 MiB wrapper selects 12.',
+why:'The write pointer keeps a partial frame hidden. A complete frame becomes visible on its last byte. A byte transfers only when the consumer is ready and data is valid. Full storage blocks the encoder. If the sorter can no longer advance, it drops new events.',
+pseudo:'slots = 2 raised to LOG2_SLOTS\ncommit only a complete 252-byte packet\nrelease a slot on valid AND ready AND last',
+check:'Check occupancy, high_water, malformed frame handling and wraparound. Short or overlong frames raise format_error. The byte stream models first transmission only. Radio arbitration, acknowledgments and retry storage still need integration.',
+impact:'Double the queue and you double the packet storage. The detector history and pad count stay the same.',edit:'queue',flow:5},
+{id:'memory',short:'Memory circuits',title:'Implement the same bits with different circuits',mod:'nr22_latch_ram · memory wrappers',group:'all',src:[],pic:null,
+text:'The RTL specifies how many words exist and when data must arrive. The routed trial builds words from latches. A dense static RAM (SRAM) uses shared row and column circuits to read or write tiny storage cells.',
+example:'The same 280 KiB of useful storage',ex:'<div class="word"><b>5.24 mm² · latch blocks</b><b>1.45 mm² · SRAM estimate</b></div>These are memory footprints. The compact trial reserves room for support circuits. Its sorter rounds each 13-bit word to 16 bits, adding <strong>24 KiB</strong> of physical capacity.',
+why:'Latch writes capture address and data on an edge and update the selected row during the low half-cycle. Reads are registered. An SRAM compiler would supply a matching block with word lines, bit lines, write drivers, sense amplifiers and timing views.',
+pseudo:'read enabled → return the addressed word after the edge\nread idle → hold the previous output\nread after write → return the newly stored word',
+check:'The shapes in the SRAM trial are estimates. Test collisions, independent read and write ports, read latency, initialization, idle cycles and timing at the target clock before using a real replacement.',
+impact:'Changing storage technology can shrink the core without reducing capacity. The perimeter may then set the die size.',edit:'backend',flow:6},
+{id:'check',short:'Output checks',title:'Prove the bytes match, even when output stalls',mod:'Core and memory tests',group:'logic',src:[],pic:null,
+text:'A testbench supplies the input samples, deliberately pauses the output and compares the observed bytes with expected ones. It also checks that the queue drains and the error signals stay clear.',
+example:'A separate single-pulse core test',ex:'<div class="word"><b>Scan 4,100</b><b>Bin 1,312</b><b>Amplitude −126</b></div>One event on channel 300. The RTL and mapped-core trials matched <strong>all 252 bytes</strong> with 84 stalls. The mapped trial used modeled memories.',
+why:'The earlier nine-scan walkthrough comes from a synthetic FPGA-lane trace. Its packet example comes from a separate encoder replay. This core test uses a different pulse. They answer different questions about the design.',
+pseudo:'when byte_valid AND byte_ready, compare the next byte\ncheck byte_last at offset 251\nfinish only when the queue is empty and faults are clear',
+check:'Monitor source_fault, clipped, errors, dropped, emitted, format_error, occupancy and high_water. A clean pulse checks one example. The longer replays quantify overload under specific output limits.',
+impact:'Changing a test stimulus alone leaves the circuit unchanged. Changing the circuit requires a new implementation and matching checks.',edit:'queue',flow:3}
+];
+// step label, action, artifact, check, evidence, example block, associated private view
+const flow=[
+['Interfaces','Agree on what crosses the die edge','Define four recording links, the host controller and the radio. Assign clock direction, voltage, reset, test and return paths before counting pads.','A signal list and package pin map.','Count physical bonds, including supplies. A 16-bit parallel sample inside the core can arrive over several serial wires.','The 100-site trial assumes direct recorder configuration by the microcontroller. Pad selection and bond spacing remain provisional.','input',null],
+['RTL & constraints','Describe the circuit and its clock','RTL specifies registers, arithmetic and the work done between clock edges. Timing constraints tell the tools how long each transfer has.','A selected top module, memory interfaces and a clock constraint file.','Verify the actual top and parameter overrides. Check that the active-high synchronous reset is timed.','The 128 KiB wrapper uses a 64 MHz core clock, giving 15.625 ns per cycle. Receiver and radio interfaces remain outside the core.','input',null],
+['RTL simulation','Check behavior cycle by cycle','The testbench feeds known inputs, changes output readiness and compares the result against an independent expectation.','make rtl_sim · expected bytes, counters and waveforms.','Check the first sample after reset, negative rounding, duplicate events, full queues and long stalls. Separate detector errors from dropped reports.','The single-pulse test matched 252 bytes. The longer replays show that some input and pause combinations cause losses.','check',null],
+['Synthesis','Turn RTL into logic gates','The synthesis tool picks registers, adders, multiplexers and other cells from a process library. It can change the circuit structure while preserving behavior.','make syn · connected cells, estimated area and timing paths.','Review unmapped logic, unintended storage, excluded memories and paths missing timing constraints. Positive setup slack means the checked path arrived early.','The non-memory logic is small relative to storage. An empty memory model excludes its internal timing and area from the total.','time',null],
+['Gate simulation','Repeat the test on mapped logic','Run the same stimulus on the synthesized cell connections and compare outputs. Testbench expectations must match the selected configuration.','make syn_sim · byte comparisons and waveforms.','Watch for unknown values, incorrect reset behavior and different read-after-write semantics.','The mapped processing core passed the pulse test with memory models. That leaves the physical memory timing unverified.','check',null],
+['Memory blocks','Build or obtain each memory circuit','Synthesize, place and wire a reusable latch block, or obtain a complete SRAM macro. A macro needs an outline with pins, timing data, function, layout and circuit views.','Memory abstracts for layout and timing plus a functional model.','Check word sizes, simultaneous accesses, read latency and read-after-write behavior. Verify each physical block before reusing it.','Four latch block types passed layout-versus-schematic checks. SRAM-model tests covered 88 banks and 819,200 word comparisons. Complete SRAM macros remain open.','memory',null],
+['Floorplan & pads','Fit the blocks inside the outline','Reserve the outer pad row and corner clearances. Group memories near the logic that uses them and leave channels for wires.','make pnr · initial die, block locations and pad sites.','Check edge capacity, macro overlap and pin access. Enough total area does not ensure a routable arrangement.','The 2 × 4 mm latch trial has 40 memory groups. A separate 1.8 × 4 mm placement uses estimated SRAM outlines and all 100 edge sites.','memory',null],
+['Power grid','Deliver power to every block','Add supply rings, metal straps and local rails. Connect power and ground through dedicated pads, then feed each memory and logic row.','make pnr · power network.','Look for floating supplies, broken connections, excessive voltage drop and current density under realistic switching.','The latch core has a grid. Final pad connections and full-chip power integrity still need checking.','memory',null],
+['Placement','Put each logic cell where it can connect','The layout tool chooses legal positions in rows. It tries to keep the connected cells close while leaving room for wires and buffers.','make pnr · placed cells and estimated wire lengths.','Look for overlap, high-density channels and long paths across memory banks. Repeat placement checks after later repairs.','The latch core was placed. The compact trial used estimated block boundaries for early routing.','filter',null],
+['Clock tree','Deliver the same clock edge across the die','The tool inserts buffers so that clock signals reach many registers with controlled differences in arrival time.','make pnr · clock tree, skew and timing reports.','Setup checks whether data arrives before capture. Hold checks whether the old data stays stable long enough after the edge. Review both.','The latch trial reached clock distribution. A replacement memory changes clock load and requires a new check.','time',null],
+['Signal routing','Connect placed cells with metal wires','Route signals through available spaces and change layers with vias. The real path adds resistance and capacitance.','make pnr · routed design, layout geometry and updated connectivity.','Check shorts, opens, spacing, antenna issues, overlap and congestion. Recheck timing and placement after rerouting.','The latch core reached detailed routing. The compact SRAM study reached early routing. Scan-chain definition errors remain open.','sort',null],
+['After routing','Check behavior and physical timing separately','Replay the test on the routed netlist. Then extract wire parasitics and analyze paths across operating conditions with the clock and real memory timing models.','make pnr_sim · functional check. Separate static timing analysis and optional delay-annotated tests.','This flow runs functional post-route simulation without SDF delay annotation. Verify setup, hold, clock uncertainty and path coverage separately.','The standalone timestamp block passed functional post-route simulation. Full-die timing with real SRAM and pad loads remains open.','time',null],
+['LVS & DRC','Verify the wiring and fabrication rules','Layout versus schematic (LVS) compares extracted connectivity against the intended circuit. Design rule checking (DRC) tests the shapes against manufacturing rules.','make lvs and make drc · connectivity and geometry reports.','Investigate missing devices, shorts, spacing and skipped rules. Repeat after metal fill, integration and every final repair.','Four latch block types passed LVS. The separate SRAM grid and pad assembly produced 43,174 rule findings. It lacks the complete circuits and connections needed for full-chip verification.','memory',null],
+['Tape-out','Release a reviewed manufacturing database','Freeze the final top cell, layer mapping, fill, seal ring, pad opening and package map. Confirm final timing, power, test and physical sign-off against the release copy.','A versioned fabrication layout and sign-off package.','Check the exact release version against the reviewed reports. An exported layout file alone is insufficient.','Pending complete memory, I/O integration and sign-off.','input',null],
+['Fabrication & bonds','Make the silicon and connect the pads','The factory patterns devices and interconnect on a wafer. Tested dies are separated, mounted and connected to the package or board.','Fabricated dies, bond connections and assembly records.','Confirm opening sizes, allowed pitch, clearance, bond order, return paths and connections to the four recording devices.','The wire-bond dimensions used here are planning assumptions. Assembly approval is outstanding.','input',null],
+['Bring-up','Compare measured behavior with the RTL','Check the supplies, reset and clock, then inject a known sample stream. Compare packets and counters from real hardware with the simulated results.','Measured throughput, power, error rate and test coverage.','Measure reliable UWB service including bus handoff, interruptions and retries. Repeat with all four recording links running.','Future silicon test. The saved simulations do not measure a physical radio or a working chip.','check',null]
+];
+const edits={
+queue:{name:'Queue depth',step:'queue',title:'How many packets can wait?',intro:'Each step up doubles the number of slots. Choose a replay and a forced pause to compare reports dropped inside the digital core.',checks:[
+[2,'LOG2_SLOTS selects the number of packet slots. Confirm the wrapper, bank decode and counter widths.'],
+[3,'Check full, empty, wraparound and long stalls against a list of accepted events.'],
+[4,'Compare bank-select logic, read multiplexers and address fanout.'],
+[5,'Repeat byte and frame comparisons using the new capacity.'],
+[6,'The filter, peak and sorter stay fixed. Each extra 8 KiB requires another queue block.'],
+[7,'Repack the blocks. Track core space and wire access separately from pad count.'],
+[8,'Additional banks need supply connections and a power check.'],
+[9,'Re-place the decoder and output logic near the new banks.'],
+[10,'Check extra clock loads and insertion delays.'],
+[11,'Route new buses and look for congestion near memory pins.'],
+[12,'Recheck output selection delays plus setup and hold at the new depth.'],
+[13,'Recheck the assembled circuit against its new netlist and physical rules.']]},
+threshold:{name:'Detection threshold',step:'peak',title:'Which samples start a search?',intro:'The detector compares negative depth against its estimate of background magnitude multiplied by AMP_Q8 / 256. A higher threshold rejects more small dips when the noise estimate stays fixed.',checks:[
+[2,'Change the detector parameter at its active instantiation. Keep the comparison units consistent.'],
+[3,'Replay labeled inputs. Compare missed detections and false alarms separately from queue losses.'],
+[4,'A different constant multiplier can change the number and depth of gates.'],
+[5,'Check values immediately above, below and equal to the threshold.'],
+[9,'Update placement if the mapped arithmetic changes.'],
+[12,'Check the multiply and comparison path at 64 MHz.'],
+[13,'A changed netlist needs fresh physical verification.']]},
+precision:{name:'Filter precision',step:'filter',title:'How much does one bit cost?',intro:'Each filter state bit repeats 4,096 times. Removing eight bits from every record saves 4 KiB of logical storage. Physical savings depend on the available block shapes.',checks:[
+[2,'Narrow the fields, intermediate results and the memory wrapper consistently.'],
+[3,'Measure rounding bias, clipping and changes in the detected peaks.'],
+[4,'Check multiplier and adder widths after synthesis.'],
+[6,'Obtain a smaller word shape. A fixed 72-bit macro would still occupy its original area.'],
+[7,'Replace the physical outline and check block spacing.'],
+[11,'Reroute the affected buses and recheck congestion.'],
+[12,'Compare memory and arithmetic timing after the change.'],
+[13,'Verify that the final layout uses the intended number of data pins.']]},
+bins:{name:'Sorter depth',step:'sort',title:'Waiting time and storage depth are different',intro:'DELAY_BINS sets how long the merger waits. The current four address bits choose 16 storage banks per lane. Changing the delay alone leaves all 16 banks in place.',checks:[
+[2,'Coordinate address width, clear sweep, overflow limit, grouping and delay. Depth is a structural redesign.'],
+[3,'Test late decisions, duplicate events, ring wrap and a blocked packet encoder.'],
+[4,'Check bank selection, read forwarding and updated counters.'],
+[6,'Only removing banks or shortening their words reduces stored bits.'],
+[7,'Recount four-bank groups and replan the gaps if depth changes.'],
+[12,'Check read-clear timing and the 6,400-cycle bin cadence.'],
+[13,'Verify bank addressing and rerun layout checks after a hardware change.']]},
+format:{name:'Packet format',step:'packet',title:'What if a single spike arrives?',intro:'The current encoder sends 252 bytes even when only one event needs reporting. Unused payload bytes consume output time. A denser encoding could reduce queue pressure.',checks:[
+[1,'Agree on time tags, length and checksum coverage with the receiver.'],
+[2,'Update the encoder, any slot assumptions and the decoder together.'],
+[3,'Check empty bins, boundary events, full frames, partial frames and stalls.'],
+[4,'Compare buffering and checksum hardware.'],
+[5,'Check golden packet bytes after synthesis.'],
+[6,'Changing frame size affects storage only if the queue slot layout also changes.'],
+[12,'Recheck the ready/valid path. Verify both throughput and end-to-end latency.']]},
+backend:{name:'Latch or SRAM',step:'memory',title:'Same capacity, different physical size',intro:'Preserving the number of words is only part of the contract. A replacement memory must also honor read latency, ports, idle output and simultaneous access behavior.',checks:[
+[2,'Adapt the wrapper. A slower read may require extra register stages and delayed valid tags.'],
+[3,'Test random reads, idle cycles and reads following writes against a reference.'],
+[4,'Link characterized timing views instead of treating the memories as empty boxes.'],
+[5,'Repeat gate simulation with the actual memory models.'],
+[6,'Use complete layouts with decode, write, sensing and timing support.'],
+[7,'Repack the macros and compare the new core with the edge limit.'],
+[8,'Recheck memory supply pins, peak current and voltage drop.'],
+[10,'Rebuild the clock distribution for the new loads.'],
+[11,'Route to the new pin locations.'],
+[12,'Check timing for every memory access and operating condition.'],
+[13,'Verify the complete circuits as well as each reusable block.']]},
+clock:{name:'Clock rate',step:'time',title:'Can the same logic run faster?',intro:'The clock period controls how much time the circuit has per transfer. The sample cadence, physical timing constraints and the event timebase must agree.',checks:[
+[1,'Confirm recorder clock alignment and the required sample cadence.'],
+[2,'Update the clock constraint and check the fixed 2 µs tick assumption.'],
+[3,'Compare physical timestamps for the same stimulus and exercise bin boundaries.'],
+[4,'Tighter timing can require faster cells, more buffers or additional pipeline registers.'],
+[6,'Check memory read and write timing, including latch half-cycles.'],
+[10,'Rebuild the clock tree and measure skew.'],
+[12,'Check both setup and hold across operating conditions. Frequency alone does not guarantee either.']]},
+pins:{name:'External pins',step:'input',title:'Which wires actually cross the edge?',intro:'The current core receives parallel words. Separate input circuits must turn incoming serial bits into those words. A change to the package interface can resize the die while leaving the detector untouched.',checks:[
+[1,'Decide which chip controls recorder setup and which signals are shared.'],
+[2,'Update the top-level receiver, clock crossings and test connections.'],
+[3,'Verify lane alignment, resets and safe direction changes on shared wires.'],
+[6,'Obtain compatible I/O cells and electrical models.'],
+[7,'Count each edge with corner margins and return paths. Confirm pad pitch with assembly.'],
+[8,'Recheck supply groups, ground returns and protection paths.'],
+[11,'Check whether the package and chip can route the new signals.'],
+[12,'Use real pad loads and input and output delays.'],
+[13,'Confirm pad-to-core connectivity, protection and manufacturing checks.']]}
+}
+
+
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)], fmt=x=>Number(x).toLocaleString('en-US'), unit=q=>+q===1024?'1 MiB':q+' KiB', num=n=>('0'+n).slice(-2);
+let state={q:128,test:'mixed',pause:50,threshold:1708,bits:72,banks:16,delay:8,events:1,freq:64,pads:100,pitch:104,die:'2000x4000',tech:'latch'};
+const qs=[64,128,256,512,1024],keys=Object.keys(edits),nav=all('nav a');
+const colors=['#66c3b5','#c1d8a5','#b8aadf','#7facdb'];
+const mem=['filter','peak','sort','queue'], areas=[.651023,.243366,1.949998,2.392203];
+const padInputs=[80,90,100,104,110,122,140], padCounts=[80,90,96,100,104,107,110,112,119,120,128];
+function opts(a,v,f=x=>x){return a.map(x=>`<option value="${x}" ${x==v?'selected':''}>${f(x)}</option>`).join('')}
+function select(id,label,values,f,wide=false){return `<label class="${wide?'wide':''}">${label}<select id="${id}">${opts(values,state[id],f)}</select></label>`}
+const link=(to,title,style='')=>`<a class="${style}" href="#${to}">${title}</a>`;
+const head=(i,t,p)=>`<div class="intro"><div class="eyebrow">${num(i)} / 04 &nbsp; · &nbsp; NR22 DIGITAL CORE</div><h1>${t}</h1><p>${p}</p></div>`;
+const detail=(t,x)=>`<details><summary>${t}</summary>${x}</details>`;
+const table=(cols,rows,selected=-1)=>'<div class="matrix"><table><thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr class="'+(i===selected?'selected':'')+'">'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const score=(...args)=>'<div class="score">'+args.map(([n,t,c])=>`<div><b class="${c||''}">${n}</b>${t}</div>`).join('')+'</div>';
+function rail(labels,urls,active,name,marks=[]){
+ return `<div class="rail" aria-label="${name}"><div class="cap">${name}</div>${labels.map((x,i)=>`<a href="#${urls[i]}" ${i===active?'aria-current="step"':''} class="${marks.includes(i+1)?'impacted':''}"><span>${num(i+1)}</span>${x}</a>`).join('')}</div><div class="compact"><select aria-label="${name}" id="stepPick">${opts(urls,urls[active],u=>num(urls.indexOf(u)+1)+'   '+labels[urls.indexOf(u)]+(marks.includes(urls.indexOf(u)+1)?' • Check':''))}</select></div>`
+}
+function chip(group='all',pic=null,compact=false){
+ const W=compact?1800:2000, bits=[];
+ function rect(x,y,w,h,tag,col,name){
+  const faded=group!=='all'&&group!=='logic'&&name!==group;
+  bits.push(`<${tag} style="left:${100*x/W}%;bottom:${y/40}%;width:${100*w/W}%;height:${h/40}%;--c:${col}" ${faded?'data-fade':name===group?'data-lit':''}></${tag}>`)
+ }
+ function site(x,y){rect(x-38,y-38,76,76,'i','#d5b682','pads')}
+ for(let i=0;i<36;i++){if(compact||i<15||i>18)site(100,180+104*i);site(W-100,180+104*i)}
+ for(let i=0;i<(compact?14:16);i++){let x=(compact?224:220)+104*i;site(x,100);site(x,3900)}
+ const spec=compact?[[300,116,390,1,0],[88,100,650,1,0],[212,244,995,4,324],[158,176,2565,4,285]]:[[400,407,185,1,0],[400,152,613,1,0],[400,305,960,4,325],[400,374,2262,4,394]];
+ spec.forEach(([w,h,y,n,dy],k)=>{for(let c=0;c<4;c++)for(let j=0;j<n;j++)rect(180+(c+.5)*(W-360)/4-w/2,y+j*dy,w,h,'b',colors[k],mem[k])});
+ const defs=[['pads',4,'Bond pads','100 sites'],['queue',26,'Queue','128 KiB'],['sort',58,'Time bins','104 KiB'],['peak',79,'Peak','12 KiB'],['filter',91,'Filter','36 KiB']];
+ const msg={all:'Each rectangle is a memory block. Gold squares mark provisional pad locations. Select a label to explore it.',logic:'Logic and wires occupy the spaces between blocks. This map shows memory footprints and pads only.',filter:'Four filter blocks hold separate histories for all 4,096 channels.',peak:'Four short blocks track the ongoing peak searches, one block per recording chip.',sort:'Sixteen blocks each contain four independent time banks. The merger reads and clears their entries.',queue:'Sixteen blocks each hold 32 complete packet slots. The queue takes the largest share.',pads:'The 100 sites include power, ground and test. Each gold square needs a usable connection to the package.'};
+ const photo=`<a class="peek" href="${home}#layouts">Compare layouts ↗</a>`;
+ return `<div class="chip"><div class="row"><b>${compact?'1.8':'2'} × 4 mm</b><small>${compact?'SRAM estimate':'Latch trial'} · map</small></div><div class="diagram"><div class="die" style="aspect-ratio:${W}/4000" aria-label="40 memory groups and 100 trial pad positions" role="img">${bits.join('')}</div>${defs.map(([id,y,t,u])=>`<a class="call ${id===group?'active':''}" style="top:${y}%" href="#${id==='pads'?'size':'rtl-'+id}">${t}<small>${u}</small></a>`).join('')}</div><p>${msg[group]}</p>${photo}</div>`
+}
+const flowURL=(n,k)=>'flow-'+n+(k?'-'+k:'');
+
+
+function rtl(id){
+ let i=steps.findIndex(s=>s.id===id);if(i<0)i=0;
+ let s=steps[i],next=steps[i+1],prev=steps[i-1];
+ let ex=s.ex;if(ex==='__WAVE__')ex='<div class="wave">'+trace.map((x,k)=>`<button aria-label="Scan ${x.scan}" data-scan="${k}"><i style="height:${-x.filtered*.317}px"></i>${(''+x.scan).slice(-2)}</button>`).join('')+'</div><div class="traceOut" aria-live="polite"></div><div class="tiny">Last two digits of scan number · deeper bars mean more negative readings.</div>';
+ let source='';
+ let when=detail('Clock-by-clock example',table(['Clock','Channel 300 · scan 19,866'],[['0','Input −163'],['+128','Referenced −80.25'],['+129','Read previous filter state'],['+130','Update baseline and smoothing'],['+131','Filtered −175, threshold −65'],['+132','Threshold hit, last visit'],['+133','Report scan 19,864 at −225.25'],['+136','Bin 6,356 at −225']])+'<p>At 64 MHz these 136 clocks take 2.125 µs. The winning sample came two scans earlier, so its total wait to the timestamp was 66.125 µs. Other channels were processed in parallel.</p>');
+ return head(1,'From a sample to a radio packet','Follow channel 300 through the register-transfer level (RTL) code. See what the chip remembers between clock ticks and which design choices affect the layout.')+
+ `<div class="workspace">${rail(steps.map(s=>s.short),steps.map(s=>'rtl-'+s.id),i,'Signal path')}
+ <article class="panel"><div class="row"><code>${s.mod}</code><span class="tagnum">${num(i+1)} / 10</span></div>
+ <h2>${s.title}</h2><p class="explain">${s.text}</p>
+ <div class="example"><h3>${s.example}</h3><div class="sm">${ex}</div></div>
+ <div class="cause"><p><strong>What changes downstream?</strong> ${s.impact}</p>${link('edit-'+s.edit,edits[s.edit].name+' →')} &nbsp; · &nbsp; ${link(flowURL(s.flow,s.edit),flow[s.flow-1][0]+' →')}</div>
+ ${detail('Inside the RTL','<p>'+s.why+'</p><pre>'+s.pseudo+'</pre><p class="tiny">Simplified operations in execution order. Hardware stages overlap.</p>')}
+ ${detail('What to test','<p>'+s.check+'</p>')}
+ ${i<5?when:''}
+ ${source}
+ <div class="actions">${prev?link('rtl-'+prev.id,'← '+prev.short):'<a href="'+home+'#overview">← Overview</a>'}${next?link('rtl-'+next.id,next.short+' →','btn'):link('edit-queue','Change the RTL →','btn')}</div></article>
+ <aside class="aside">${chip(s.group,s.pic)}<p class="sm">${i<7?'The sample trace is a synthetic single-lane simulation. The decoded frame comes from a separate encoder replay.':'The map shows the baseline with its 128 KiB packet queue.'}</p></aside></div>`
+}
+function scan(k){
+ let x=trace[k],out=$('.traceOut');if(!out)return;
+ all('[data-scan]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.scan===k));
+ let best=trace.slice(1,k+1).reduce((a,b)=>b.filtered<a.filtered?b:a,trace[1]);
+ let what=k===0?'No hit yet.':k===1?'Threshold reached. Start the search.':k===8?'Report scan '+fmt(best.scan)+' at '+best.filtered+', two scans earlier.':best===x?'Save this deeper minimum.':'Keep scan '+fmt(best.scan)+' at '+best.filtered+'.';
+ out.innerHTML=`<strong>Scan ${fmt(x.scan)} · ${x.filtered} counts</strong> against ${x.threshold}. ${what}`
+}
+function proposal(k){
+ const {q,test,pause,bits,banks,delay,freq,threshold,events,pads,pitch,tech}=state;
+ const r=runs[q],m=r[test+'_'+pause+'ms_lost'];
+ const short={
+ queue:unit(q)+' queue · '+fmt(q*4)+' slots · '+(q/8)+' packet blocks',
+ precision:bits+' bits × 4,096 channels · '+bits/2+' KiB filter state',
+ threshold:'AMP_Q8 = '+threshold+' · '+(threshold/256).toFixed(2)+'× noise factor · 12 KiB peak state',
+ bins:banks+' banks per lane · '+(delay*100)+' µs wait · '+(banks*6.5)+' KiB time storage',
+ format:events+' events in a bin · '+Math.ceil(events/77)+' frames · '+Math.ceil(events/77)*252+' bytes',
+ backend:(tech==='latch'?'Latches':'SRAM estimate')+' · '+unit(q)+' queue · '+r[tech+'_mm2'].toFixed(2)+' mm² of memory',
+ clock:freq+' MHz · '+(1000/freq).toFixed(3)+' ns per cycle · '+fmt(freq*100)+' cycles per 100 µs',
+ pins:pads+' bonds at '+pitch+' µm · '+(2*(Math.floor(3640/pitch)+Math.floor(1560/pitch)+2))+' possible sites on 2 × 4 mm'};
+ return '<div class="changesum"><b>Selected example</b><br>'+short[k]+(k==='queue'?'<br>'+fmt(m)+' reports dropped · '+(test==='mixed'?'mixed':'repeated')+' replay · '+pause+' ms pause':'')+'</div>';
+}
+
+function pipeline(n,key){
+ if(!Number.isInteger(n)||n<1||n>flow.length)n=1;
+ if(!keys.includes(key))key='';
+ let [stage,title,task,output,watch,status,block,pic]=flow[n-1],s=steps.find(t=>t.id===block);
+ let impact=key?edits[key].checks:[], hit=impact.find(x=>x[0]===n),marks=impact.map(x=>x[0]);
+ let intro=head(3,'From RTL to a working chip','Select a design change to highlight the steps that need particular attention. A new chip revision still needs complete verification before release.');
+ return intro+`<div class="choicebar"><label for="track">Trace a change</label><select id="track">${opts(['',...keys],key,k=>k?edits[k].name:'All stages')}</select>${key?link('edit-'+key,'Back to the experiment →','sm'):''}</div>
+ <div class="workspace flow">${rail(flow.map(f=>f[0]),flow.map((f,i)=>flowURL(i+1,key)),n-1,'Build sequence',marks)}
+ <article class="panel"><div class="row"><div class="eyebrow">${stage}</div><span class="tagnum">${num(n)} / 16</span></div><h2>${title}</h2><p class="explain">${task}</p>
+ ${key?`<div class="example"><div class="cap">${edits[key].name} · ${hit?'direct check':'context'}</div><p>${hit?hit[1]:'There is no special change here in this example. Keep this step in the normal release checks.'}</p></div>`:''}
+ <p><strong>Output</strong> &nbsp;${output}</p><p><strong>Watch for</strong> &nbsp;${watch}</p>
+ <div class="example"><div class="cap">Project evidence</div><p>${status}</p></div>
+ <div class="jumps">${link('rtl-'+s.id,'Read the RTL · '+s.short+' →')}${key&&marks.some(v=>v>n)?link(flowURL(marks.find(v=>v>n),key),'Next highlighted step →'):''}</div>
+ <div class="actions">${n>1?link(flowURL(n-1,key),'← Previous'):link('edit-queue','← Try a change')}
+ ${n===16?link('size','Check die size →','btn'):link(flowURL(n+1,key),flow[n][0]+' →','btn')}</div></article>
+ <aside class="aside">${key?proposal(key):""}${chip([1,7,15].includes(n)?'pads':s.group,pic,false)}<p class="sm">${key?'Highlighted steps call out the main checks for this change. ':''}The map shows the 128 KiB trial for reference. The selected settings do not generate a new layout.</p></aside></div>`
+}
+
+
+const fields=(...args)=>'<div class="fields">'+args.join('')+'</div>';
+const queuePick=()=>select('q','Queue',qs,unit), techPick=()=>select('tech','Storage',['latch','sram'],v=>v==='latch'?'Latch blocks':'SRAM estimate',true);
+const padPick=()=>select('pads','Bonds needed',padCounts), pitchPick=()=>select('pitch','Pitch',padInputs,v=>v+' µm');
+const bar=(vals,den,cols=colors)=>'<div class="area">'+vals.map((v,i)=>`<i style="width:${Math.min(100,100*v/den)}%;background:${cols[i]}"></i>`).join('')+'</div>';
+const labelled=(label,right,vals,den,cols)=>`<div class="labelrow"><span>${label}</span><b>${right}</b></div>${bar(vals,den,cols)}`;
+function compare(q){
+ const r=runs[q],v=[...areas.slice(0,3),areas[3]*q/128],w=[.1392,.0352,.827648,.444928*q/128];
+ const maximum=Math.max(5.9696,r.latch_mm2);
+ return `<div class="compare"><div class="cap">Memory footprints · ${unit(q)} queue</div><p class="sm">Same useful capacity of ${fmt(q+152)} KiB in both cases.</p>
+ <div style="margin-top:15px">${labelled(q===128?'Routed latch blocks':'Scaled latch blocks',r.latch_mm2.toFixed(2)+' mm²',v,maximum)}${labelled('SRAM outlines · estimated',r.sram_mm2.toFixed(2)+' mm²',w,maximum)}${labelled('Available core · 2 × 4 mm','5.97 mm²',[5.9696],maximum,['#607884'])}</div>
+ <div class="legend">${['Filter','Peak','Time bins','Queue'].map((s,i)=>`<span><i style="background:${colors[i]}"></i>${s}</span>`).join('')}</div>
+ <p class="sm">${r.latch_mm2>5.9696?'<strong class="bad">Latch memory alone exceeds the available core.</strong> ':''}The SRAM area model needs <b>${r.core_mm2.toFixed(2)} mm²</b> including logic, wiring and clearance. ${r.core_mm2>5.9696?'This also exceeds the core.':'That passes the area check. Placement and routing still need verification.'}</p></div>`
+}
+function simulate(){
+ const {q,pause,test}=state,r=runs[q],f=test+'_'+pause+'ms_',lost=r[f+'lost'],offered=r[f+'offered'],first=qs.find(k=>!runs[k][f+'lost']);
+ return `${fields(queuePick(),select('test','Replay',['mixed','repeat'],v=>v==='mixed'?'Mixed input':'Repeated input',true),select('pause','Forced pause',[0,50,100],x=>x+' ms'))}
+ <div class="example" aria-live="polite"><code>LOG2_SLOTS = ${Math.log2(q*4)} &nbsp; → &nbsp; ${fmt(q*4)} slots × 256 bytes</code>
+ ${score([fmt(lost),'reports dropped',lost?'bad':'good'],[fmt(r[f+'peak_slots']),'peak slots used'],[q/8,'queue blocks'])}
+ <p>Of ${fmt(offered)} reports offered, <b>${fmt(offered-lost)}</b> survived the sorter. The smallest tested queue with zero drops on this replay was <strong>${unit(first)}</strong>.</p></div>
+ ${table(['Queue','Slots','Dropped','Loss','Peak slots'],qs.map(k=>[unit(k),fmt(k*4),fmt(runs[k][f+'lost']),runs[k][f+'pct'].toFixed(1)+'%',fmt(runs[k][f+'peak_slots'])]),qs.indexOf(q))}
+ <p class="sm">${pause?'The output stops for '+pause+' ms during the replay.':'Zero pause means the output stays available at a limited rate.'} When bursts exceed that rate, a full queue can stall the encoder until the sorter drops reports. A deeper queue buys time. Sustained overload still fills it.</p>
+ ${compare(q)}
+ ${detail('What did the replay measure?','<p>Each row comes from a saved RTL run. The mixed input combined eight blocks of 512 channels from six recordings. The stress input repeated one 512-channel block. Neither input was a simultaneous live recording from 4,096 channels.</p><p>Input lasted 262.144 ms. The output limit was 4,883,000 bytes per second, with a forced pause starting at 140.3 ms when enabled. Counts cover reports offered before input ended. Accepted events were checked after draining.</p><p>These losses happen in the digital sorter. Over-the-air reception, acknowledgments, retries and bus sharing were outside this test. Zero drops apply only to the tested conditions.</p>')}
+ ${detail('Where did the areas come from?',areaMethod)}`
+}
+const areaMethod='<p>The 128 KiB latch run supplies the block areas. For other depths only the packet bank count scales. SRAM uses estimated outlines for 4 filter, 4 peak, 16 time groups and one packet block per 8 KiB. Its time words round up from 13 to 16 physical bits.</p><p>The SRAM core estimate adds 5 µm clearance on each side of every block and 0.13 mm² for logic, then adds 25% for wires and gaps. The memory footprints alone exclude those allowances. The trial has no complete, characterized SRAM macro.</p>';
+function locate(k){
+ const {q,bits,banks,delay,freq,threshold,events,pads,pitch,tech}=state;
+ const places={
+ queue:['queue','LOG2_SLOTS = 9 → '+Math.log2(q*4),'The active wrapper controls the queue. The 152 KiB used by detection and ordering stays fixed.'],
+ precision:['filter','Filter word = 72 → '+bits+' bits','This changes the state fields and their arithmetic. The current RTL has no single width switch.'],
+ threshold:['peak','AMP_Q8 = 1708 → '+threshold,'Change the top-level constant passed into the detector. Its noise estimate still lives in the filter record.'],
+ bins:['sort','DELAY_BINS = 8 → '+delay+' · depth = 16 → '+banks,'The wait is a parameter. Bank count also depends on the address bits, overflow test and memory grouping.'],
+ format:['packet','Payload = '+events+' events in one bin','This control varies traffic under the existing frame format. The frame length and flush rules are in the encoder.'],
+ backend:['memory','Memory wrapper → '+(tech==='sram'?'SRAM trial':'latch implementation'),'Keep the access contract and change the storage behind it. Area comes from the physical implementation.'],
+ clock:['time','Clock = 64 → '+freq+' MHz','Change the timing constraint, then review the timestamp conversion and CLOCKS_PER_BIN.'],
+ pins:['input','Pad plan = '+pads+' bonds at '+pitch+' µm','Pitch is a package choice. External links belong in the I/O wrapper, outside the current processing core.']};
+ const [id,param,note]=places[k];
+ return '<div class="editSource"><div class="row">'+link('rtl-'+id,'Where in the design? ↗')+'</div><p><code>'+param+'</code></p><p>'+note+'</p></div>'
+}
+
+function experiment(k){return locate(k)+simulateChange(k)}
+function simulateChange(k){
+ const {q,bits,banks,delay,freq,threshold,events,pads,pitch,tech}=state;
+ if(k==='queue')return simulate();
+ if(k==='threshold'){
+ const level=Math.max(1,Math.floor(10240*threshold/65536))/4,hit=level<=65;
+ return fields(select('threshold','AMP_Q8',[1024,1536,1708,2048,2560],v=>v+(v===1708?' · current':'')))+
+ `<div class="example"><b>Illustrative sample at −65 counts</b>${score([(threshold/256).toFixed(2)+'×','noise multiplier'],['−'+level,'trigger level'],[hit?'Yes':'No','threshold hit'])}<p>A fixed noise estimate of 10 counts gives this result after integer rounding. A hit starts a search only after warm-up and when the detector is idle.</p></div>
+ <p>The threshold multiplier is a constant in the RTL. The number of filter and peak memory bits stays the same. Actual event rates and detection accuracy require another replay.</p>`
+ }
+ if(k==='precision') return fields(select('bits','Filter bits per channel',[48,56,64,72,80],v=>v+(v===72?' · current':'')))+
+ `<div class="example">${score([bits/2+' KiB','filter state'],[bits/2+12+' KiB','filter and peak'],[(bits>72?'+':'')+(bits-72)/2+' KiB','change'])}<p>4,096 channels × ${bits} bits ÷ 8,192 bits per KiB. The baseline uses 24 + 25 + 23 bits.</p></div><p>This is a storage calculation. To implement it, choose which fields lose or gain bits, adjust rounding and run the same samples again.</p>`
+ if(k==='bins')return fields(select('banks','Banks per lane',[8,16,32],x=>x+(x===16?' · current':'')),select('delay','Wait in bins',[4,6,8,10,12],x=>x+(x===8?' · current':'')))+
+ `<div class="example">${score([banks*6.5+' KiB','time storage'],[delay*100+' µs','nominal delay'],[banks*4096,'event positions'])}<p>Each additional bank per lane adds 4,096 × 13 bits, or 6.5 KiB across all lanes. The current design groups four banks per physical block.</p></div>
+ <p>${banks<=delay?'<b class="bad">No spare bin at the nominal read time.</b> New data can reach an address before the previous contents have drained.':'There are '+(banks-delay)+' nominal extra bins. Actual headroom depends on readout and stalls.'} At 64 MHz a bin lasts 6,400 clocks. Scanning all channels takes at least 4,096 of those clocks.</p>`
+ if(k==='format')return fields(select('events','Events in a bin',[1,10,52,77,78,154]))+frames(events);
+ if(k==='backend')return fields(queuePick(),techPick())+`<p>${tech==='latch'?'The trial uses a bank of latches with a registered read multiplexer.':'The SRAM estimate uses dense storage arrays with shared peripheral circuitry. An actual macro still needs validation.'} The selected queue requires <strong>${q/8+24} physical groups</strong> with this partition.</p>`+compare(q)+detail('Area assumptions',areaMethod);
+ if(k==='clock')return fields(select('freq','Core frequency',[32,48,64,80,96],x=>x+' MHz'+(x===64?' · current':'')))+
+ `<div class="example">${score([(1000/freq).toFixed(3)+' ns','clock period'],[(2048/freq).toFixed(2)+' µs','scan at same cadence'],[fmt(freq*100),'clocks per 100 µs'])}<p>Assume one sample every other clock in each lane. Keep the sample rate fixed instead and you must change the input scheduling.</p></div>
+ <p>${freq!==64?'<b class="bad">The existing timebase would be wrong.</b> ':'The current scheduler uses 6,400 clocks per bin. '}The timestamp assumes 128 clocks equal 2 µs. Check the clock counter width and the conversion from samples to time before changing frequency.</p>`;
+ return fields(padPick(),pitchPick())+edge(2000,4000,pads,pitch)+pinDetail()
+}
+function frames(n){
+ let packets=Math.ceil(n/77),size=packets*252,used=n*3,h=packets*18;
+ return `<div class="example">${score([packets,'frames'],[size+' B','output'],[used+' B','event data'])}
+ ${bar([h,used,size-h-used-packets,packets],size,['#586c91','#398f83','#d0dfe2','#b06929'])}
+ <p>${h} header bytes, ${used} event bytes, ${size-h-used-packets} padding bytes and ${packets} length byte${packets===1?'':'s'}. The queue reserves ${packets*256} bytes.</p></div>
+ <p>Try 77 events and then 78. One extra event forces another full frame. Combining bins would require a format change and new verification.</p>`
+}
+function change(k){
+ if(!keys.includes(k))k='queue';
+ const e=edits[k],s=steps.find(x=>x.id===e.step);
+ return head(2,'What happens if you change the design?','Change one setting to see the calculation or saved replay, then open a highlighted pipeline step. These examples leave the design files unchanged.')+
+ `<div class="choices">${keys.map(j=>`<a href="#edit-${j}" ${k===j?'aria-current="page"':''}>${edits[j].name}</a>`).join('')}</div>
+ <div class="labgrid"><article class="tray"><div class="cap">${k==='queue'?'Saved RTL replay':'Design calculation'}</div><h2>${e.title}</h2><p>${e.intro}</p><div id="experiment">${experiment(k)}</div>
+ <div class="actions">${link('rtl-'+s.id,'← '+s.short)}${link('size','Check die size →','btn')}</div></article>
+ <div class="stack"><article class="tray"><h3>Which steps change?</h3><p class="sm">Open a stage to see its purpose, output and current status.</p>
+ ${e.checks.map(([n,why])=>`<div class="impact">${link(flowURL(n,k),num(n)+' '+flow[n-1][0]+' ↗')}<span>${why}</span></div>`).join('')}
+ ${link(flowURL(1,k),'See all 16 steps →','lightbtn')}</article></div></div>`
+}
+
+
+function edge(w,h,n,p){
+ const long=Math.floor((h-360)/p)+1,short=Math.floor((w-440)/p)+1,total=2*(long+short),diff=total-n;
+ const required=Math.ceil(n/2)-long,min=required>0?(440+(required-1)*p)/1000:0;
+ return `<div class="example"><div class="cap">Single row · ${w/1000} × ${h/1000} mm</div>
+ ${score([total,'available sites'],[n,'bonds needed'],[Math.abs(diff),diff<0?'sites short':'sites spare',diff<0?'bad':'good'])}
+ <p>Two vertical edges × ${long} sites + two horizontal edges × ${short} sites. ${min?'At this height the bonds alone need <strong>'+min.toFixed(3)+' mm</strong> of die width.':'The two vertical edges alone have enough capacity by count.'}</p></div>
+ <p class="sm">Pitch is the center-to-center distance between bonds. This screen leaves 180 µm at both ends of each vertical edge and 220 µm on each horizontal edge. Actual pad width, corner cells, supply placement and package routing can require more room.</p>`
+}
+function pinDetail(){
+ return detail('Where do 100 provisional sites come from?',table(['Function','Sites'],[['4 × (8 data + 2 clocks)','40'],['Recorder control','3'],['Host control · SPI','4'],['UWB · QSPI + IRQ + grant','8'],['Clock, reset, test, status','8'],['Power','13'],['Ground','24'],['Total','100']])+
+ '<p>The microcontroller configures the recording chips directly in this trial. Host SPI controls the digital chip. The UWB link reserves a clock, chip select, four data wires, an interrupt and a bus grant. The pad trial on the 2 × 4 mm outline uses 32 left, 36 right, 16 top and 16 bottom. Four left-edge sites remain free.</p><p><a href="'+home+'#pads">Review the signal list →</a></p>')
+}
+function sizeCalc(){
+ const {pads,pitch,die,tech,q}=state,[w,h]=die.split('x').map(Number),core=(w-360)*(h-360)/1e6,r=runs[q],sr=tech==='sram',a=sr?r.core_mm2:r.latch_mm2+.032498718,capacity=2*(Math.floor((h-360)/pitch)+Math.floor((w-440)/pitch)+2);
+ let result=capacity<pads?(a>core?'Both the edge and interior fall short.':'The edge is too short for these bonds.'):(a>core?'The core estimate exceeds the interior.':'Both estimates fit by count and area.');
+ let areaLabel=sr?'SRAM core estimate':q===128?'Latch blocks + logic':'Scaled latches + logic';
+ return `<h3>Test a die outline</h3><p class="sm">Change dimensions, bond pitch or storage to see which constraint fails first. The queue selection carries over to the replay. The examples below show the two original trials.</p>
+ ${fields(select('die','Die (mm)',['1800x4000','2000x4000','2200x4000','2800x4000','2000x5000','2500x2500','3000x3000'],d=>d.split('x').map(v=>v/1000).join(' × '),true),padPick(),pitchPick())}
+ ${fields(queuePick(),techPick())}
+ <div aria-live="polite"><h3 class="${a>core||capacity<pads?'bad':'good'}">${result}</h3>
+ ${score([core.toFixed(2)+' mm²','available core'],[a.toFixed(2)+' mm²',areaLabel,a>core?'bad':''],[(w*h/1e6).toFixed(2)+' mm²','total die'])}
+ <p class="sm">${sr?'This model includes allowances for logic, gaps and wiring. Real SRAM blocks are still needed.':'This combines latch blocks and 0.0325 mm² of processing logic from the baseline synthesis. Logic is held fixed for other queue depths. Power, wiring and extra buffers still need space.'} The interior excludes a 180 µm border on all sides. Block shapes and wiring still need a placement check.</p>
+ ${edge(w,h,pads,pitch)}</div>
+ ${detail('Memory and area assumptions',areaMethod)}
+ <div class="actions"><button class="lightbtn" id="reset">Reset trial</button>${link('edit-queue','Check packet losses →','btn')}</div>`
+}
+function sizeView(){
+ const names=['Filter','Peak','Time bins','Packet queue'],need=['Recall the last visit','Keep the minimum','Wait for late events','Cover radio stalls'];
+ return head(4,'What sets the chip size?','The memory has to fit inside the die. The bonds have to fit around its edges. Shrinking the memory helps only until the edge runs out of space.')+
+ `<div class="labgrid"><div class="stack"><article class="tray"><div class="cap">Baseline · 2 × 4 mm · 128 KiB queue</div><h2>Memory fills the interior</h2>
+ <p>In the routed latch trial, 40 memory blocks occupy <b>5.24 of 8.00 mm²</b>. That is 65% of the die, or 88% of its 5.97 mm² interior.</p>
+ <div class="compare">${labelled('Die area','8.00 mm²',[5.23659,5.9696-5.23659,8-5.9696],8,['#278878','#9ac4be','#d0b17c'])}<div class="legend"><span><i style="background:#278878"></i>Memory 5.24</span><span><i style="background:#9ac4be"></i>Other core 0.73</span><span><i style="background:#d0b17c"></i>Border 2.03</span></div></div>
+ ${table(['Memory','Why keep it?','KiB','mm²'],mem.map((m,i)=>[link('rtl-'+m,names[i]),need[i],[36,12,104,128][i],areas[i].toFixed(2)]))}
+ <p class="sm">One KiB is 1,024 bytes. These four memories add up to 280 KiB. Smaller registers elsewhere hold samples, counters and packet data.</p>
+ <h2 style="margin-top:22px">Pads can still set the outline</h2><p>The 2.03 mm² border includes clearances and space for I/O. The actual bond pads cover only part of that strip. Their required spacing can stop the chip from getting narrower.</p>
+ <p>With estimated SRAM, the same useful storage takes about <b>1.45 mm²</b>. A 1.8 × 4 mm placement then uses all 100 sites at 104 µm pitch. At 122 µm, even the wider 2 × 4 mm outline provides only 86 sites.</p>
+ ${pinDetail()}
+
+ </article></div><div class="stack"><article class="tray" id="sizing">${sizeCalc()}</article>
+ <div class="miniPair"><div>${chip('all',null)}</div><div>${chip('pads',null,true)}</div></div></div></div>`
+}
+const app=$('#app'),dlg=$('#dialog');
+let page='rtl',key='input';
+function render(){
+ const [p,k,focus]=location.hash.slice(1).split('-');page=['rtl','edit','flow','size'].includes(p)?p:'rtl';key=k;
+ if(dlg.open)dlg.close();
+ if(page==='edit'&&!keys.includes(key))key='queue';
+ if(page==='flow'&&!(+key>=1&&+key<=16&&Number.isInteger(+key)))key='1';
+ let i=['rtl','edit','flow','size'].indexOf(page);
+ nav.forEach((a,j)=>{if(j===i)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ app.innerHTML=page==='edit'?change(key):page==='flow'?pipeline(+key,focus):page==='size'?sizeView():rtl(key);
+ scan(8); document.title='NR22 · '+($('main h2')||$('main h1')).textContent;
+ window.scrollTo(0,0)
+}
+function recalc(focus){
+ if(page==='size')$('#sizing').innerHTML=sizeCalc();
+ if(page==='edit')$('#experiment').innerHTML=experiment(key);
+ if(focus&&$('#'+focus))$('#'+focus).focus({preventScroll:true})
+}
+document.addEventListener('change',e=>{
+ const {id,value}=e.target;
+ if(id==='stepPick'){location.hash=value;return}
+ if(id==='track'){location.hash=flowURL(key,value);return}
+ if(Object.hasOwn(state,id)){state[id]=typeof state[id]==='number'?+value:value;recalc(id)}
+});
+document.addEventListener('click',e=>{
+ const el=e.target.closest('button');if(!el)return;
+ if(el.dataset.scan!==undefined)scan(+el.dataset.scan);
+ if(el.id==='reset'){Object.assign(state,{q:128,pads:100,pitch:104,die:'2000x4000',tech:'latch'});recalc('reset')}
+ if(el.id==='close')dlg.close();
+
+
+});
+document.addEventListener('keydown',e=>{
+ if(dlg.open||e.target.closest('input,select,button,summary')||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
+ if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ let links=all('.rail a,.choices a'),i=links.findIndex(a=>a.hasAttribute('aria-current'));
+ if(i>=0){let a=links[i+(e.key==='ArrowLeft'?-1:1)];if(a){e.preventDefault();a.click()}}
+});
+
+window.addEventListener('hashchange',render);
+render();
+
+
+</script></body></html>
